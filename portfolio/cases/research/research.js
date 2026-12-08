@@ -1,5 +1,5 @@
 import {mountRibbon} from '../ribbon.js';
-import { mountShelf, watchFrames } from '../sample-shelf.js?v=4';
+import { mountShelf, watchFrames } from '../sample-shelf.js?v=5';
 import { studyBrowser, studyMethod, studyDetail, studySelection } from './model-study.js';
 import { studyVisuals, studyRadar } from './model-study-charts.js';
 import { mountImageStack, stackCategoryName } from './image-stack.js';
@@ -14,7 +14,7 @@ let current, lastZoom=null, lastStudyTrigger=null;
 let unmountCases=()=>{}, unmountGallery=()=>{};
 const sectionIds=view.dataset.sections.split(' ');
 async function load(name) {
-  const response=await fetch(new URL(name+'.json?v=4',import.meta.url));
+  const response=await fetch(new URL(name+'.json?v=5',import.meta.url));
   if (!response.ok) throw new Error('Could not load '+name);
   return response.json();
 }

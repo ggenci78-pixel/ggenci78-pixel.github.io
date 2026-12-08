@@ -10,6 +10,7 @@ const nearby = new IntersectionObserver(entries => {
     if (!isIntersecting || !image.dataset.preview || !image.dataset.full) continue;
     nearby.unobserve(image);
     const preview = new Image();
+    preview.fetchPriority = image.fetchPriority;
     preview.src = image.dataset.preview;
     preview.decode().then(() => {
       if (image.dataset.full) image.src = preview.src;
