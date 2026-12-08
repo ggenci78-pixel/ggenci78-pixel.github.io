@@ -1,0 +1,22 @@
+/* Type roles shared by the bookshelf's project pages, including injected research sections. */
+[data-edition]{
+  --edition-font:"Helvetica Neue",Helvetica,Arial,"PingFang SC",sans-serif;
+  --edition-title:clamp(38px,5vw,76px);
+  --edition-section:clamp(24px,2.4vw,36px);
+  --edition-subhead:clamp(17px,1.45vw,22px);
+  --edition-caption:13px;
+  --edition-rule:#252521;
+  --edition-accent:var(--section-color,var(--work-accent,#c8b7ff));
+}
+main[data-edition] :is(h1,h2,h3,figcaption){font-family:var(--edition-font)!important}
+main[data-edition] h1{font-size:var(--edition-title)!important;font-weight:500!important;line-height:1.07!important;letter-spacing:-.035em!important}
+main[data-edition] h2{font-size:var(--edition-section)!important;font-weight:500!important;line-height:1.2!important;letter-spacing:-.025em!important}
+main[data-edition] h3{font-size:var(--edition-subhead)!important;font-weight:550!important;line-height:1.35!important;letter-spacing:-.015em!important}
+main[data-edition] :is(figcaption,figcaption p,figcaption small,figcaption span,figcaption h3,figcaption strong,.source-note,.editorial-credit small){
+  font-family:var(--edition-font)!important;font-size:var(--edition-caption)!important;line-height:1.5!important;letter-spacing:0!important
+}
+main[data-edition] :is(.opening .intro>p,.project-title>p,.project-title .context,.lead){
+  font:400 clamp(16px,1.3vw,20px)/1.6 var(--edition-font);max-width:42em
+}
+main[data-edition] .outcome-sheet h2{font:600 13px/1.5 var(--edition-font)!important;letter-spacing:0!important}
+main[data-edition] .outcome-sheet h2:before{display:none}

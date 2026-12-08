@@ -1,0 +1,110 @@
+/* Shared editorial grid for project decisions and evidence. */
+body:has(.choice,.work-map){--signal:#b6f632;--ink:#191919;--hair:#bcbcb5;--pad:clamp(12px,1.45vw,24px)}
+body .work-map,main[data-edition] :is(.choice,.steps,.gallery-map,.read-chart){
+  font:400 16px/1.52 "Helvetica Neue",Arial,"PingFang SC",sans-serif;
+  color:var(--ink);letter-spacing:0;text-align:left;box-sizing:border-box;
+}
+body .work-map,main[data-edition] .gallery-map{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:0;margin:0;padding:0;border:0;border-bottom:1px solid var(--ink)}
+body .work-map a,main[data-edition] :is(.gallery-map,.paths,.read-chart) a{color:inherit;text-decoration:none;border:0;border-radius:0;background:none;transition:background .18s}
+body .work-map a{display:flex;align-items:baseline;gap:10px;padding:9px 10px;font-size:14px;font-weight:550;border-left:1px solid var(--hair)}
+body .work-map a:first-child{border:0}
+body .work-map small,.steps small{font:12px/1.4 ui-monospace,monospace}
+body .work-map a[aria-current]{background:var(--signal)}
+body .work-map a:hover,main[data-edition] :is(.paths,.gallery-map,.read-chart) a:hover{background:#efffc9}
+main[data-edition] :is(.choice,.steps,.gallery-map,.read-chart){margin:clamp(16px,2vw,30px) 0;border-block:2px solid var(--ink)}
+main[data-edition] .choice{display:grid;grid-template-columns:1fr 2fr}
+.choice .choice-head{background:var(--signal);padding:var(--pad)}
+main[data-edition] .choice-head strong{font:550 clamp(20px,1.7vw,28px)/1.25 "Helvetica Neue","PingFang SC",sans-serif;letter-spacing:-.025em}
+main[data-edition] :is(.choice-head,.read-chart) p,main[data-edition] .scope-note{margin:9px 0 0;font:400 15px/1.55 "Helvetica Neue","PingFang SC",sans-serif;color:#252521;max-width:none}
+main[data-edition] .scope-note{margin:10px 0 22px;font-size:14px}
+.choice .paths{display:grid;grid-auto-rows:1fr}
+main[data-edition] .paths :is(a,.path-row){display:grid;grid-template-columns:minmax(7em,1fr) auto 2fr auto;align-items:center;gap:var(--pad);padding:14px var(--pad);font:inherit}
+main[data-edition] .paths>*+*{border-top:1px solid var(--hair)}
+.paths i{font:22px Arial}
+main[data-edition] :is(.cover-copy,.hero .intro) .choice{grid-template-columns:1fr}
+main[data-edition] .steps{display:grid;grid-template-columns:repeat(4,1fr)}
+.steps>div{display:grid;gap:5px;padding:var(--pad);border-left:1px solid var(--hair)}
+.steps>div:first-child{border:0;background:var(--signal)}
+.steps small{display:flex;justify-content:space-between;align-items:center}
+.steps>div:not(:last-child) small:after{content:'→';font:24px/14px Arial}
+.steps b,.gallery-map b{font-size:clamp(19px,1.6vw,26px);font-weight:550}
+.steps span{font-size:15px}
+main[data-edition] .gallery-map a{display:grid;grid-template-columns:1fr auto;align-items:baseline;padding:var(--pad);border-left:1px solid var(--hair)}
+main[data-edition] .gallery-map a:first-child{border:0}
+.gallery-map span{grid-row:2;font-size:15px}
+.gallery-map small{font-size:14px}
+.read-chart{padding:15px 0}
+main[data-edition] .read-chart a{display:grid;grid-template-columns:9em 1fr 5em;align-items:center;gap:14px;padding:8px 0;font-variant-numeric:tabular-nums}
+.read-chart a b:last-child{text-align:right}
+.read-chart .counts{display:flex;text-align:center;line-height:37px}
+.counts>span{flex:var(--n) 1 0;min-width:19px}
+.read-chart .c0{background:var(--signal)}.read-chart .c1{background:#e3e2db}.read-chart .c2{background:#202020;color:white}.read-chart .c3{background:#bba5ff}
+.read-chart .keys{display:flex;flex-wrap:wrap;gap:14px;font-size:14px}
+.keys i{display:inline-block;width:12px;height:12px;margin-right:6px}
+main[data-edition] [id]{scroll-margin-top:78px}
+@media(max-width:980px){
+ main[data-edition] .choice{grid-template-columns:1fr}
+ body .work-map a{justify-content:center;padding:10px 1px;font-size:13px}
+ body .work-map small{display:none}
+ main[data-edition] .steps{grid-template-columns:1fr 1fr}
+ .steps>div:nth-child(n+3){border-top:1px solid var(--hair)}
+}
+@media(max-width:620px){
+ body .work-map a{font-size:clamp(11px,3.2vw,14px)}
+ main[data-edition] .paths :is(a,.path-row){grid-template-columns:1fr auto;gap:4px;padding:12px 0;font-size:15px}
+ .paths :is(a,.path-row)>span:first-of-type{display:none}
+ .paths :is(a,.path-row)>span:last-of-type{grid-row:2}
+ .paths i{grid-area:1/2/3/3}
+ main[data-edition] .read-chart a{grid-template-columns:1fr auto;gap:5px}
+ .read-chart .counts{grid-area:2/1/3/3}
+ .read-chart .keys{gap:9px;font-size:13px}
+ main[data-edition] .gallery-map a{display:flex;flex-direction:column;padding:9px 5px}
+ .gallery-map span,.gallery-map small{font-size:12px}
+ .steps>div{align-content:start}
+}
+main[data-edition] .paths button{display:grid;grid-template-columns:minmax(7em,1fr) auto 2fr auto;align-items:center;gap:var(--pad);padding:14px var(--pad);font:inherit;text-align:left;background:white;color:inherit;border:0;border-radius:0;cursor:pointer}
+main[data-edition] .paths button+button{border-top:1px solid var(--hair)}
+main[data-edition] .paths button:hover{background:#efffc9}
+@media(max-width:620px){
+ main[data-edition] .paths button{grid-template-columns:1fr auto;gap:4px;padding:12px 0;font-size:15px}
+ .paths button span:first-of-type{display:none}
+ .paths button span:last-of-type{grid-row:2}
+}
+#flow .frame-nav:not([hidden]){display:grid;grid-template-columns:repeat(3,1fr);border-block:1px solid;margin:15px 0}
+.frame-nav button{border:0;background:white;color:#191919;padding:12px 5px;font:550 clamp(13px,1.1vw,17px)/1.4 sans-serif;cursor:pointer}
+.frame-nav button[aria-pressed=true]{background:var(--signal)}
+body.book-case #flow .sequence{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:18px;overscroll-behavior-x:contain;scrollbar-width:thin}
+#flow .sequence figure{flex:0 0 100%;min-width:0;scroll-snap-align:start;margin:0;display:flex;flex-direction:column}
+#flow .sequence figure img{width:100%;height:auto;max-height:67svh;object-fit:contain;background:none;padding:0}
+#flow .sequence figcaption{order:-1;margin:0 0 12px;padding:0}
+#flow .sequence figcaption h3{font-size:18px;margin:0}
+#flow .sequence figcaption p{margin:4px 0}
+.loop-index>div{display:grid;grid-template-columns:repeat(3,1fr);margin-top:12px;border-block:1px solid}
+.loop-index button{display:grid;align-content:start;gap:6px;padding:var(--pad);background:white;border:0;color:var(--ink);text-align:left;font:400 15px/1.5 "Helvetica Neue","PingFang SC",sans-serif;cursor:pointer}
+.loop-index button+button{border-left:1px solid var(--hair)}
+.loop-index button:hover,.loop-index button:focus-visible{background:var(--signal)}
+.loop-index button b{font-size:19px}
+main[data-work-case] .loop-index p{margin:10px 0 22px;font-size:14px;line-height:1.5;color:#454545}
+main.pe-page .pe-nav{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:750px){
+ .loop-index>div{grid-template-columns:1fr}
+ .loop-index button+button{border:0;border-top:1px solid var(--hair)}
+ main.pe-page .pe-nav{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+body.book-case nav.product-links{display:flex;align-items:baseline;flex-wrap:wrap;gap:8px 18px;padding:8px 0;margin:0;border:0}
+body.book-case nav.product-links a{font:500 14px/1.55 "Helvetica Neue","PingFang SC",sans-serif;color:#191919;text-decoration:none;border:0}
+body.book-case nav.product-links a.try-product{margin-left:auto;font-weight:650;border-bottom:1px solid}
+body.book-case nav.product-links a:hover{background:var(--signal)}
+
+.public-cards{margin:24px 0;border-block:1px solid;padding:14px 0}
+.public-cards summary{cursor:pointer;font-weight:550;padding:8px 0}
+.public-cards .familychart{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:1px;background:#bbb;margin:16px 0}
+.public-cards .family-toggle{display:flex;justify-content:space-between;align-items:center;gap:6px;cursor:pointer;background:white;color:#191919;border:0;border-radius:0;padding:11px;font:14px/1.4 sans-serif;text-align:left}
+.public-cards .family-toggle[aria-pressed=true]{background:#b6f632}
+.public-cards .family-toggle i,.public-cards [hidden]{display:none!important}
+.public-cards .shelfgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:18px}
+.public-cards figure{margin:0;max-width:520px}
+.public-cards figure img{width:100%;height:auto;display:block}
+.public-cards figcaption{font-size:14px;padding:8px 0}
+.public-cards figcaption b{display:block}
+.public-cards .drawer{border-top:1px solid #aaa}

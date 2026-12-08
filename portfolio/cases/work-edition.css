@@ -1,0 +1,10 @@
+.work-header{border-block:1px solid #201d1c;border-bottom-width:3px;background:white}
+[data-work-case]{--work-accent:#b6f632}
+[data-work-case] .category-line{display:table;background:var(--work-accent);padding:3px 9px;font-weight:580;letter-spacing:0}
+[data-work-case] .project-title h1{font-family:"Helvetica Neue",Helvetica,Arial,"PingFang SC",sans-serif;font-size:clamp(42px,5.6vw,86px);font-weight:520;letter-spacing:-.045em}
+[data-work-case] .project-title .context{max-width:49em;font-size:clamp(16px,1.5vw,22px);line-height:1.55}
+[data-work-case]>.brief{border-top:3px solid #201d1c;margin-bottom:22px}
+main[data-work-case]>.brief:has(+.outcome-sheet){border-bottom:0;margin-bottom:0}
+[data-work-case]>.brief dt{font-weight:650;color:#474842}
+[data-work-case] .research :is(.evidence-heading,.gallery-heading,.study-browser-heading,.research-intro,.pending-section,.section-label) h2:before,[data-work-case] .research h2.gallery-heading:before{content:"";display:inline-block;width:.26em;height:.72em;margin-right:.33em;background:var(--work-accent)}
+[data-work-case] .research .study-browser-heading{align-items:baseline}

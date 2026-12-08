@@ -1,0 +1,48 @@
+:root{color:#191919;background:#fff;font:16px/1.55 "Helvetica Neue",Helvetica,Arial,"PingFang SC",sans-serif}
+*{box-sizing:border-box}
+body{max-width:1540px;margin:auto;padding:14px clamp(16px,3vw,55px) 34px}
+a{color:inherit;text-underline-offset:4px}
+a:focus-visible{outline:2px solid #1459ba;outline-offset:3px}
+.project-bar,footer{display:flex;justify-content:space-between;align-items:center;gap:18px}
+.project-bar{position:sticky;top:0;z-index:2;min-height:46px;background:#fff;border-block:1px solid;padding:9px 0;font-size:14px}
+.project-bar a,footer a{font-weight:600;text-decoration:none;white-space:nowrap}
+.project-title{padding:25px 0 24px}
+.category-line,.label,dt{font-size:13px}
+h1,h2,p,figure,dl,dd{margin:0}
+h1{font-size:clamp(48px,7.3vw,112px);font-weight:450;line-height:1.05;letter-spacing:-.063em;margin:7px 0}
+.project-title p{font-size:clamp(17px,1.65vw,25px);letter-spacing:-.02em}
+.brief{display:grid;grid-template-columns:1.2fr 1fr;border-block:2px solid}
+.brief>div{padding:14px 26px 17px 0}
+.brief>div+div{border-left:1px solid;padding-left:24px}
+dt{font-weight:650;margin-bottom:6px}
+dd{max-width:42em;font-size:clamp(15px,1.28vw,19px)}
+.spread,.history{display:grid;grid-template-columns:minmax(200px,.86fr) minmax(0,2.55fr);gap:clamp(22px,3vw,48px);border-bottom:2px solid;padding:clamp(27px,3.2vw,49px) 0}
+.copy h2{font-size:clamp(25px,2.55vw,40px);font-weight:520;line-height:1.2;letter-spacing:-.05em;margin:10px 0 16px}
+.copy p{font-size:15px;line-height:1.75;max-width:45em;margin:0 0 12px;color:#393939}
+.label{color:#515151}
+.action,.text-link{display:inline-block;margin:3px 0 0;font-size:14px;font-weight:550}
+.action{background:#201d1c;color:#fff7e9;text-decoration:none;padding:9px 15px}
+.gallery,.archives{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,1.3vw,20px);align-items:start}
+figure a,img{display:block}
+img{width:100%;height:auto}
+
+figcaption{font-size:14px;line-height:1.55;color:#4a4a46;margin-top:9px}
+figcaption strong{display:block;font-size:16px;color:#161616;font-weight:600;margin-bottom:2px}
+.archives{grid-template-columns:1fr 1fr}
+.archives figure:last-child{grid-column:2;grid-row:1/3;align-self:center}
+.archives figure:nth-child(2){grid-column:1}
+.archives figure:not(:last-child){max-width:365px}
+footer{font-size:13px;padding-top:14px;color:#545454}
+@media(max-width:960px){.spread,.history{grid-template-columns:1fr}.copy h2 br{display:none}.copy p{max-width:52em}.archives{max-width:930px}}
+@media(max-width:620px){.brief{grid-template-columns:1fr}.brief>div,.brief>div+div{padding:11px 0;border-left:0}.brief>div+div{border-top:1px solid #c4c4c4}.gallery{grid-template-columns:1fr;gap:27px}.gallery figure{width:min(100%,390px);margin:auto}.archives{grid-template-columns:1fr}.archives figure:last-child,.archives figure:nth-child(2){grid-column:auto;grid-row:auto}.spread,.history{gap:18px}footer{align-items:baseline}.project-title{padding:20px 0}}
+
+.comparison{display:grid;grid-template-columns:minmax(220px,.86fr) minmax(0,2.55fr);gap:clamp(22px,3vw,48px);padding:32px 0;border-bottom:2px solid}
+.comparison table{border-collapse:collapse;align-self:start;width:100%;font-size:15px;line-height:1.6}
+.comparison th,.comparison td{padding:10px 14px;text-align:left;vertical-align:top;border-bottom:1px solid #d4d3ce}
+.comparison thead th{background:#f2f2ef;font-weight:600}
+.comparison tbody th{white-space:nowrap;font-weight:500}
+.comparison td{width:43%}
+@media(max-width:960px){.comparison{grid-template-columns:1fr;gap:12px}}
+@media(max-width:620px){.comparison table{font-size:14px}.comparison th,.comparison td{padding:8px 5px}.comparison tbody th{white-space:normal}.comparison td{width:39%}}
+.project-title h1{font-size:clamp(38px,5.5vw,80px);line-height:1.1}.copy p{font-size:16px}.study{border-bottom:2px solid;padding:26px 0}.study summary{cursor:pointer;font-weight:600}.study p{max-width:53em}.study figure{max-width:720px;margin-top:14px}.study img{height:auto}.study p+p{margin-top:8px}.compare{grid-template-columns:repeat(2,minmax(0,1fr));max-width:680px}.compare figure{min-width:0}.project-bar strong{font-weight:600}
+@media(max-width:620px){.compare{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.compare figcaption{font-size:13px}.gallery:not(.compare){grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;overflow-x:auto;grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:78%;scroll-snap-type:x mandatory;padding-bottom:12px}.gallery:not(.compare) figure{scroll-snap-align:start}}

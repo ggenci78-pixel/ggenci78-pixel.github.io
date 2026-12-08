@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SleepWell 睡眠白噪音 · 曾慧婷作品集</title><link rel="stylesheet" href="../assets/portfolio-motion.css"><script defer src="../assets/portfolio-motion.js"></script>
+<link rel="stylesheet" href="../rebuild/sleep/case.css">
+<link rel="stylesheet" href="book-edition.css"><link rel="stylesheet" href="project-spreads.css"><link rel="stylesheet" href="decisions.css"></head>
+<body class="book-case vibe-edition">
+<header class="edition-head"><strong>曾慧婷 <span>/ Vibe Coding</span></strong><a href="../index.html#sleep">返回书架 ↗</a></header><nav class="edition-contents product-links" aria-label="项目导航"><a href="#player">播放与定时</a></nav>
+<main data-edition class="wrap">
+<section class="cover">
+<div class="cover-copy">
+<p class="category">声音产品　/　播放交互与偏好设置</p>
+<h1 lang="en">SleepWell</h1><p class="subtitle">睡眠白噪音</p>
+<div class="choice"><div class="choice-head"><strong>把临时调整留在播放页</strong><p>睡前用唱片选声。根据设置改变的频率，分开当晚操作与长期偏好。</p></div><div class="paths"><a href="#timer"><b>今晚调整</b><span aria-hidden="true">→</span><span>点倒计时，更改停止时间</span><i aria-hidden="true">↓</i></a><a href="#preferences"><b>下次沿用</b><span aria-hidden="true">→</span><span>保存起播音量和结束前渐弱</span><i aria-hidden="true">↓</i></a></div></div>
+<dl class="credits"><div><dt>项目分工</dt><dd>界面设计、交互设计与实现</dd></div><div><dt>制作工具</dt><dd>Stitch + Codex</dd></div></dl>
+
+
+</div>
+
+<section class="disc-library" aria-label="试听声音唱片">
+<div class="disc-stage" role="group" aria-label="左右拖动翻选唱片">
+<button class="disc" type="button" data-key="stream" aria-label="播放溪流"><img draggable="false" src="../rebuild/sleep/images/disc-stream.webp" alt=""></button>
+<button class="disc" type="button" data-key="wind" aria-label="选择风声"><img draggable="false" src="../rebuild/sleep/images/disc-wind.webp" alt=""></button>
+<button class="disc" type="button" data-key="fireplace" aria-label="选择炉火"><img draggable="false" src="../rebuild/sleep/images/disc-fireplace.webp" alt=""></button>
+<button class="disc" type="button" data-key="pot" aria-label="选择小锅"><img draggable="false" src="../rebuild/sleep/images/disc-pot.webp" alt=""></button>
+</div>
+<div class="disc-controls"><div><small id="disc-count">01 / 04</small><strong id="disc-name">溪畔小憩</strong></div>
+<div class="deck-buttons"><button id="previous-disc" aria-label="上一张唱片">‹</button><button id="listen">播放溪流</button><button id="next-disc" aria-label="下一张唱片">›</button></div></div>
+<p class="disc-hint" aria-live="polite">左右拖动换片，点唱片试听</p><audio id="sampler" loop preload="none"></audio>
+</section>
+</section>
+
+<section class="chapter" id="player">
+<h2>播放与定时</h2>
+<div class="sleep-screens">
+<figure><a href="../rebuild/sleep/images/02-wind-playing.png"><img src="../rebuild/sleep/images/02-wind-playing.png" width="780" height="1688" alt="风的来信封面中央为暂停键，底部显示风声正在播放"></a><figcaption><strong>选声与播放</strong>轻点封面播放或暂停，底部显示音量和剩余时长。</figcaption></figure>
+<figure id="timer"><a href="../rebuild/sleep/images/03-timer.png"><img src="../rebuild/sleep/images/03-timer.png" width="780" height="1688" alt="播放中打开定时设置，选中 15 分钟"></a><figcaption><strong>调整今晚的时长</strong>点剩余时间即可调整倒计时，图中选择了 15 分钟。</figcaption></figure>
+<figure id="preferences"><a href="../rebuild/sleep/images/05-settings.png"><img loading="lazy" src="../rebuild/sleep/images/05-settings.png" width="780" height="1908" alt="声音与设置页可保存起播音量、停止时间和渐弱偏好"></a><figcaption><strong>保存下次的偏好</strong>保存起播音量，并选择是否在结束前 30 秒逐渐降低音量。</figcaption></figure>
+</div>
+</section>
+</main><footer class="project-pagination">
+  <div><a href="../index.html#sleep">返回书架</a><a href="#">回到顶部 ↑</a></div>
+  <nav aria-label="项目切换">
+    <a rel="prev" href="globe.html">上一个项目</a>
+    <a rel="next" href="wardrobe.html">下一个项目</a>
+  </nav>
+</footer>
+<script src="../rebuild/sleep/disc.js" defer></script>
+
+</body></html>
