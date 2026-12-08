@@ -1,5 +1,5 @@
 import {mountRibbon} from '../ribbon.js';
-import { mountShelf } from '../sample-shelf.js';
+import { mountShelf, watchFrames } from '../sample-shelf.js?v=4';
 import { studyBrowser, studyMethod, studyDetail, studySelection } from './model-study.js';
 import { studyVisuals, studyRadar } from './model-study-charts.js';
 import { mountImageStack, stackCategoryName } from './image-stack.js';
@@ -14,7 +14,7 @@ let current, lastZoom=null, lastStudyTrigger=null;
 let unmountCases=()=>{}, unmountGallery=()=>{};
 const sectionIds=view.dataset.sections.split(' ');
 async function load(name) {
-  const response=await fetch(new URL(name+'.json',import.meta.url));
+  const response=await fetch(new URL(name+'.json?v=4',import.meta.url));
   if (!response.ok) throw new Error('Could not load '+name);
   return response.json();
 }
@@ -98,7 +98,7 @@ function archiveImagesContent(p) {
   return `${categories.length>2 ? `<div class="case-filters archive-style-filters" role="group" aria-label="图像画风">${categories.map(category=>`<button type="button" data-gallery-category="${esc(category)}" aria-pressed="${state.category===category}">${esc(category)}</button>`).join('')}</div>` : ''}
     <div class="archive-ribbon"><div class="ribbon-scroll" tabindex="0" aria-label="横向浏览作品"><ol>${indices.map(index=>{
       const e=p.gallery[index],d=mediaDimensions[e.file];
-      return `<li><button type="button" data-stack-item="${index}" data-label="${esc(e.caption)}"><img loading="lazy" decoding="async" src="${asset(d?.preview||e.file)}" ${d?'width="'+d.width+'" height="'+d.height+'"':''} alt="${esc(e.caption)}"></button></li>`;
+      return `<li><button type="button" data-stack-item="${index}" data-label="${esc(e.caption)}"><img loading="lazy" decoding="async" src="${d?.placeholder||asset(d?.preview||e.file)}" data-frame="${asset(d?.preview||e.file)}" ${d?'width="'+d.width+'" height="'+d.height+'"':''} alt="${esc(e.caption)}"></button></li>`;
     }).join('')}</ol></div><div class="ribbon-caption"><button data-stack-current><span></span> ↗</button><span data-stack-status></span></div></div>`;
 }
 function archiveImagesView(p) {
@@ -144,7 +144,7 @@ function mountCases() {
         [[e.directImage,'GPT 直出'],[e.skillImage,'使用 Skill']].filter(([file])=>file);
       return {title:e.title,meta:e.category+' / '+e.id,note:boundary?e.takeaway:e.displayNote||e.notes,
         prompt:e.prompt,promptLabel:e.promptComplete===false?'需求摘要':'原始 Prompt',
-        images:images.map(([file,label])=>({src:asset(mediaDimensions[file]?.preview||file),full:asset(file),label}))};
+        images:images.map(([file,label])=>({src:asset(mediaDimensions[file]?.preview||file),full:asset(file),placeholder:mediaDimensions[file]?.placeholder,label}))};
     });
     mountShelf(shelf,records,{balanced:boundary,resultStrip:!boundary});
     return;
@@ -185,7 +185,10 @@ function openArchiveImage(index) {
 `);
 }
 function mountGallery() {
-  unmountGallery=mountRibbon(view.querySelector('.archive-ribbon'),(_,id)=>openArchiveImage(Number(id)));
+  const gallery=view.querySelector('.archive-ribbon');
+  const stopFrames=watchFrames(gallery);
+  const stopRibbon=mountRibbon(gallery,(_,id)=>openArchiveImage(Number(id)));
+  unmountGallery=()=>{stopFrames();stopRibbon();};
 }
 function updateEvidence(focusSelector) {
   const p = projects.find(p => current === `project/${p.id}`);
@@ -319,7 +322,14 @@ document.addEventListener('click', e => {
   const zoom = e.target.closest('[data-zoom]');
   if (zoom) {
     lastZoom = zoom;
-    dialog.querySelector('img').src = asset(zoom.dataset.zoom);
+    const enlarged = dialog.querySelector('img');
+    const original = new Image();
+    enlarged.src = zoom.querySelector('img').src;
+    original.src = asset(zoom.dataset.zoom);
+    enlarged.dataset.request = original.src;
+    original.decode().then(() => {
+      if (enlarged.dataset.request === original.src) enlarged.src = original.src;
+    }).catch(() => { enlarged.title = '高清图加载失败，可打开原图重试'; });
     dialog.querySelector('img').alt = zoom.dataset.caption;
     dialog.querySelector('#lightbox-caption').textContent = zoom.dataset.caption;
     dialog.querySelector('[data-open-original]').href = asset(zoom.dataset.zoom);
