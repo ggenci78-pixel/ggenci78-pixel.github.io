@@ -6641,6 +6641,62 @@ const tide=(()=>{
      reflection(c,b.x-b.side*b.r*.76,b.y-.68*b.r,1.12,f,4,2,wall)
    }
  }
+ // One glint collects the small drops on the outer hairs. Gravity
+ // accelerates it towards the precise point shared by the bubble and
+ // impact solver. All samples use this frame's head, never a trail of
+ // historical camera positions.
+ function slidePoint(p,side,hit,phase){
+   const rail=new Side(p,side),k=rail.k;
+   const t=clamp(phase),u=t*(.40+.60*t);
+   const bend=clamp(1.35*p.rx/(1.35*p.rx+max(34,hit.y-p.cy)),.39,.74);
+   if(u<bend){
+     const angle=.21+(PI*.5-.21)*u/bend;
+     const h=k*(1.5-7.4*smooth(.46,1.29,angle)+.86*sin(angle*11));
+     return rail.arc(angle,h)
+   }
+   const v=(u-bend)/(1-bend),y=mix(p.cy,hit.y,v);
+   const hair=rail.hair(y)-k*(6.76+1.35*sin(7*v));
+   const x=mix(p.cx+side*hair,hit.x,smooth(.48,1,v));
+   return {x,y}
+ }
+ function slide(c,p,g,a,labels){
+   if(g.clock<.44||g.clock>=LAND_AT||g.water.previewSeconds!=null)return;
+   const bubble=ensembleHero(p,g,LAND_AT),side=bubble.side;
+   const hit=silkContact(new Side(p,side),bubble.x,bubble.r,0);
+   const u=(g.clock-.44)/(LAND_AT-.44);
+   const k=clamp(p.rx/112,.74,1.18),ink=waterInk(c,p);
+   const power=a*smooth(0,.12,u),n=g.lean?7:12;
+   c.save();c.lineCap='round';
+   let prev=slidePoint(p,side,hit,u);
+   for(let j=1;j<=n;j++){
+     const f=1-j/(n+1);
+     const b=slidePoint(p,side,hit,u-.102*j/n);
+     let show=power*f*f;
+     for(const o of labels)show*=smooth(o.r-1,o.r+3,Math.hypot(o.x-b.x,o.y-b.y));
+     if(show>.02){
+       const wall=ink.at(b.x,b.y);
+       c.beginPath();c.moveTo(prev.x,prev.y);c.lineTo(b.x,b.y);
+       c.lineWidth=k*(1.43+f*1.42);c.globalAlpha=show*.61;
+       c.strokeStyle=wall>.4?'#3c648e':'#a8e6ff';c.stroke();
+       c.lineWidth=k*(.33+1.12*f);c.globalAlpha=show;c.strokeStyle='#fcffff';c.stroke()
+     }
+     prev=b
+   }
+   c.restore();
+   for(const [delay,size] of [[0,3.32],[.066,1.46],[.12,.86]]){
+     const pt=slidePoint(p,side,hit,u-delay);
+     let show=power*smooth(delay,delay+.08,u);
+     for(const o of labels)show*=smooth(o.r-2,o.r+4,Math.hypot(o.x-pt.x,o.y-pt.y));
+     if(show<.012)continue;
+     const light=ink.at(pt.x,pt.y),v=slidePoint(p,side,hit,u-delay-.008);
+     liquid(c,pt.x,pt.y,k*size,show,light,Math.atan2(v.x-pt.x,pt.y-v.y),1.39);
+     if(delay===0){
+       glow(c,pt.x,pt.y,13,11,'#bceaff',.43*show);
+       const flash=.23+.77*(.5+.5*sin(18*u+.3))**4;
+       reflection(c,pt.x-1,pt.y-1,1.12,show*flash,4,2,light)
+     }
+   }
+ }
  function stage(c,p,g,b,alpha=1,labels=[b]){
    if(!enabled()||!c.drawImage||typeof document==='undefined'||!b||alpha<.008)return;
    const q=g.q,sec=g.elapsed,hit=q.impact;
@@ -6659,6 +6715,7 @@ const tide=(()=>{
    room(c,p,t,dt,age,gain,wall,side);
    if(!idle)near(c,p,t,-side,gain*.82,wall);
    if(!idle&&(p.sampleId==null||p.quality>=.22)){
+     if(!hit)slide(c,p,g,gain,labels);
      // Gesture water has its own lifetime, including the mirror phase.
      if(hit){
        const sleeve=p.exposure?localExposure(p.exposure,hit.x,hit.y):wall;
@@ -6730,7 +6787,7 @@ const tide=(()=>{
    }
    c.restore()
  }
- return {stage,mirror,enabled,projectile,glow,liquid,outside}
+ return {stage,mirror,enabled,projectile,glow,liquid,outside,slidePoint}
 })();
 
 ;
@@ -6917,13 +6974,13 @@ const resonance=(()=>{
  // A continuous surface, parametrised by travel time along the two banks.
  // Every onset launches a crest, a hollow, then a smaller reflected lip.
  // The source is off centre. Both paths meet continuously near the crown.
- const N=312;
+ const N=156;
  const samples=Array.from({length:N},(_,i)=>{
    const theta=i*2*PI/N-PI/2,nx=cos(theta),ny=sin(theta);
    const u=theta-PI/2-.16;
    const dist=Math.acos(clamp(cos(u),-1,1))/PI;
-   const delay=.6*dist-.046*sin(u)+.011*sin(2*u);
-   return {theta,nx,ny,dist,delay,seed:drops[i>>1]}
+   const delay=.49*dist-.04*sin(u)+.012*sin(2*u);
+   return {theta,nx,ny,dist,delay,seed:drops[i]}
  });
  function heard(r,delay){
    const n=r.recent.length;if(!n)return 0;
@@ -6954,166 +7011,120 @@ const resonance=(()=>{
  }
  function gapAt(x,y,labels){
    let gap=min(x-VIEW.left-1,VIEW.right-x-1,y-43,596-y);
-   for(const b of labels)gap=min(gap,Math.hypot(x-b.x,y-b.y)-b.r*.97);
+   for(const b of labels)gap=min(gap,Math.hypot(x-b.x,y-b.y)-b.r*(1+abs(b.squash||0))-3);
    return gap
  }
- // Draw tangential lines of reflected light on a meniscus. Each pass
- // groups adjacent segments by exposure to avoid 300 gradients per frame.
- function rim(c,points,base,wall,lean){
-   const m=points.length;
-   const bands=Array.from({length:14},()=>new Path2D());
-   const facets=lean?null:Array.from({length:4},()=>new Path2D());
-   for(let i=0;i<m;i++){
-     const b=points[i],next=points[(i+1)%m];
-     if(min(b.a,next.a)<.015)continue;
-     const a=min(b.a,next.a);
-     if(facets){
-       // Only the small lenses at turning slopes catch a tint. A crest
-       // opens these slivers, the following trough drains them again.
-       const n=Math.round(4*clamp(a*(b.rim-.17)*1.29));
-       if(n){
-         const v=facets[n-1];
-         v.moveTo(b.x,b.y);v.lineTo(next.x,next.y);v.lineTo(next.x2,next.y2);
-         v.lineTo(b.x2,b.y2);v.closePath()
-       }
-     }
-     const line=(start,slots,v,x,y,X,Y)=>{
-       const j=Math.round(clamp(v)*slots);
-       if(!j)return;
-       const path=bands[start+j-1];
-       path.moveTo(x,y);path.lineTo(X,Y)
-     };
-     line(0,8,a*(.85+.15*b.fleck),b.x,b.y,next.x,next.y);
-     line(8,3,a*.86*b.rim**2,b.x2,b.y2,next.x2,next.y2);
-     line(11,3,a*b.flare*.89,b.x3,b.y3,next.x3,next.y3)
-   }
-   if(facets){
-     const tint=c.createLinearGradient(VIEW.left,40,VIEW.right,530);
-     tint.addColorStop(0,'#ffefd5');tint.addColorStop(.33,'#9fe9ff');
-     tint.addColorStop(.56,'#f4fbff');tint.addColorStop(1,'#ddc7ff');
-     for(let i=0;i<4;i++){
-       c.globalAlpha=base*(i+1)*.054;c.fillStyle=tint;c.fill(facets[i])
-     }
-   }
-   c.lineCap=c.lineJoin='round';
-   for(let j=0;j<bands.length;j++){
-     const pass=j<8?0:j<11?1:2;
-     const gain=pass===0?(j+1)/8:pass===1?(j-7)/3:(j-10)/3;
-     const path=bands[j],opacity=base*gain;
-     if(pass===0){
-       // A broad, feathered penumbra, with a tiny displaced reflection.
-       // The dark side of the lens belongs on the wall, not on the hair.
-       c.save();c.translate(.62,.95);
-       c.strokeStyle=wall.light>.32?'#365583':'#b3deff';
-       c.globalAlpha=opacity*.046;c.lineWidth=12;c.stroke(path);
-       c.globalAlpha=opacity*.08;c.lineWidth=6;c.stroke(path);
-       c.globalAlpha=opacity*(wall.light>.32?.23:.10);c.lineWidth=2.7;c.stroke(path);
-       c.restore()
-     }
-     c.globalAlpha=opacity*(pass===1?.56:pass===0?.86:.96);
-     c.lineWidth=pass===0?.68+.43*gain:pass===1?.45+.37*gain:.55+.78*gain;
-     c.strokeStyle=pass===1?'#cbf5ff':pass===2?'#fffdfa':'#f6fdff';
-     c.stroke(path)
-   }
-   c.globalAlpha=base
- }
+ // Interpolated wall tones prevent a travelling tick from flashing
+ // abruptly as it crosses the boundary between hair and background.
+ const tones=Array.from({length:33},(_,i)=>{
+   const f=smooth(.08,.83,i/32);
+   return 'rgb('+[mix(227,64,f),mix(248,105,f),mix(255,151,f)].map(Math.round).join(',')+')'
+ });
+ // Each droplet from the shoulder owns one detached tick. Its two ends
+ // elongate around the same moving centre. Adjacent ticks never join.
  function wave(c,p,g,k,a,r,wet,voice){
-   const q=g.q,t=g.elapsed,age=q.sent?t-q.releasedSec:0;
-   const air=wet?t-q.landedSec:-1,hit=q.impact;
-   const end=wet?(g.canSign?1:1-smooth(.55,1.10,age)):0;
-   const arrival=wet&&air>.16&&end>.005;
-   if(!arrival&&!voice)return;
-   const cx=p.cx,cy=p.cy-5,wall=k.ink;
-   const roof=crownRadius(p,0),margin=clamp((cy-roof)*.18,12,32);
-   const up=roof+margin,down=p.ry+48;
-   const left=max(p.rx+15,min(p.rx+39,cx-VIEW.left-23));
-   const right=max(p.rx+15,min(p.rx+39,VIEW.right-cx-23));
-   const angle=hit?Math.atan2((hit.y-cy)/down,(hit.x-cx)/(hit.x<cx?left:right)):0;
-   const offsetX=hit?hit.x-(cx+(hit.x<cx?left:right)*cos(angle)):0;
-   const offsetY=hit?hit.y-(cy+down*sin(angle)):0;
-   const gain=voice?max(smooth(.02,.24,max(r.level,r.body*.86,r.accent*.6)),
-       .75*(1-smooth(.46,.86,t-r.since))):0;
-   const base=c.globalAlpha,points=[];
-   c.save();
+   const t=g.elapsed,q=g.q,hit=q.impact;
+   if(!hit||(!wet&&!voice))return;
+   const air=t-q.landedSec;
+   if(!(air>.14))return;
+   const cx=p.cx,cy=p.cy-7,base=c.globalAlpha;
+   // Reserve space for the tips even when the camera is close. Favour
+   // the visible side when the performer isn't centred in the crop.
+   const width=space=>max(p.rx+12,min(p.rx+54,space-27));
+   const left=width(cx-VIEW.left),right=width(VIEW.right-cx);
+   const roof=crownRadius(p,0),up=roof+clamp(cy-roof-71,13,54),down=p.ry+59;
+   const angle=Math.atan2((hit.y-cy)/down,(hit.x-cx)/(hit.x<cx?left:right));
+   const offsetX=hit.x-(cx+(hit.x<cx?left:right)*cos(angle));
+   const offsetY=hit.y-(cy+down*sin(angle));
+   const scale=clamp(p.rx/111,.76,1.11);
+   const tail=g.ensemble?1.05:.37;
+   const live=voice?clamp(.70*r.level+.30*r.drive):0;
+   if(!voice&&air>1.5+tail)return;
+   c.save();c.lineCap='round';
    for(let i=0;i<N;i++){
-     const s=samples[i],{theta,nx,ny,seed:d}=s;
-     const rx=nx<0?left:right;
-     const ry=ny<0?mix(up,crownRadius(p,nx)+margin,.45):down;
+     const s=samples[i],{theta,seed:d}=s;
+     // Travel around both sides of the head. Farther droplets arrive
+     // later, even on a loud onset during the initial fall.
      const delta=Math.atan2(sin(theta-angle),cos(theta-angle)),f=abs(delta)/PI;
-     const birth=.196+.14*f+.114*d.u;
-     const settle=.590+.435*f+.115*d.w;
-     const v=arrival?clamp((air-birth)/(settle-birth)):0;
-     const joined=arrival?smooth(.38+.41*f,.65+.43*f,air)*end:0;
-     const swell=arrival?pulse(air-.41-.38*f,.21,.245,.65):0;
+     const birth=.14+.155*f+.104*d.u,settle=.475+.446*f+.071*d.w;
+     if(air<=birth)continue;
+     const u=clamp((air-birth)/(settle-birth)),ease=1-(1-u)**1.78;
+     const arc=angle+delta*ease+sin(PI*u)*.125*sin(d.a*6.28+air*3.7);
+     const nx=cos(arc),ny=sin(arc);
+     const time=air-settle,align=smooth(-.105,.105,time);
+     const auto=wet?1-smooth(.32+tail,.84+tail,time+.26*f):0;
      const P=voice?pressure(r,t,s):null;
      const local=P?P.level:0,peak=P?P.peak:0;
-     const room=nx<0?cx-VIEW.left:VIEW.right-cx;
-     const damp=1-.52*smooth(.66,1,abs(nx))*clamp((rx+36-room)/29);
-     // Low undulations give the leading edge curvature. The only sharp
-     // waves come from measured pressure changes or the gift's impact.
-     const tideTime=5.1*(t-s.delay);
-     const slow=sin(3*theta-1.66*t+.54*sin(2*theta+1.23*t));
-     const small=sin(5*theta+2.22*t+.46*cos(3*theta-1.76*t));
-     const capillary=sin(13*theta+.75*small+4.3*t+1.22*slow);
-     const glass=.73*slow+.23*small+.04*capillary;
-     const travel=sin(tideTime+.47*slow);
-     const drift=damp*(5.6*glass+2.6*sin(2*theta+.74*t)+5.2*swell+local*(1.5+3.9*travel+1.55*glass)+12.7*(P?P.bend:0));
-     const x=cx+(rx+drift)*nx,y=cy+(ry+drift)*ny;
-     if(!(i&3)&&v>0&&v<1){
-       const ease=1-(1-v)**1.73;
-       const arc=angle+delta*ease+sin(PI*v)*.09*(d.u-.46);
-       const spread=sin(PI*ease)*(d.a-.42)*(81-32*f)+ease*drift;
-       const px=cx+((cos(arc)<0?left:right)+spread)*cos(arc)+offsetX*(1-ease);
-       const py=cy+((sin(arc)<0?up:down)+spread)*sin(arc)+offsetY*(1-ease)
-          -sin(PI*v)*(7+29*d.w)*(1-.67*f);
-       const opacity=a*end*pulse(v,.22,.58,1)*clear(p,px,py,k.labels,false);
-       if(opacity>.025){
-         liquid(c,px,py,(.7+2.67*d.w**2)*(1-.39*ease),opacity,wall.at(px,py),arc,1+.34*ease);
-         if(d.u>.77)reflection(c,px,py,.49+d.a*.25,opacity*.74,d.h,0,wall.at(px,py))
-       }
-     }
+     const power=clamp(.14*live+.86*local+.23*peak);
+     const voiced=smooth(.025,.29,max(power,.73*peak));
+     const crest=pulse(time+.106,.135,.164,.47);
+     const wetGain=auto*(.34+.28*crest+.13*d.a);
+     const ink=clamp(wetGain+(1-wetGain)*voiced*(.67+.33*power));
+     const strength=mix(.81,ink,align);
+     if(strength<.01)continue;
+     const slow=sin(3*arc-2.67*t+.52*sin(4*arc+1.08*t));
+     const small=sin(7*arc+3.76*t+.61*slow);
+     const ripple=.68*slow+.32*small;
+     const room=nx<0?cx-VIEW.left:VIEW.right-cx,rx=nx<0?left:right;
+     const ry=ny<0?up:down;
+     const damp=1-.66*smooth(.65,1,abs(nx))*clamp((rx+36-room)/30);
+     const retreat=10*(1-smooth(-.04,.55,time));
+     // The same onset bends a patch outwards and then pulls it back.
+     // The moving crest has a shared delay, not a random phase per tick.
+     const drift=damp*((3.2+6.4*power)*ripple+3.1*crest+14*(P?P.bend:0)-retreat);
+     const spread=sin(PI*ease)*(d.b-.43)*(79-28*f)+ease*drift;
+     const x=cx+(rx+spread)*nx+(1-ease)*offsetX;
+     const y=cy+(ry+spread)*ny+(1-ease)*offsetY-sin(PI*u)*(9+39*d.z)*(1-.66*f);
      const gap=gapAt(x,y,k.labels);
-     const vis=smooth(.1,7.4,gap)*outside(p,x,y,1);
-     // Light rakes across the two flanks at different times. At rest
-     // the return from the shoulder loses its highlights as it recedes.
-     const flank=smooth(.18,.51,abs(nx)+.052*small);
-     const after=joined*(.61+.37*(1-smooth(1.68,2.76,air)));
-     const show=max(gain,after)*vis;
-     // A changing angle of incidence produces broad dim arcs, narrow
-     // silver caustics and isolated glints, all attached to the same crest.
-     const flash=.5+.5*cos(4*theta+.69*small+.63*slow-2.42*t+.08*capillary);
-     const fleck=clamp(.17+.72*flash+.1*capillary+.47*peak);
-     const lens=clamp(.38*flash**3+.12*local+.71*peak+.21*swell+.055*small);
-     const depth=min(max(0,gap*.82),1.22+1.77*lens+1.45*flash**2+3.66*peak+1.24*local);
-     const lip=depth*(.63+.16*small+.09*capillary);
-     const flare=clamp(.26*flash**6+.72*peak+.17*swell+.06*capillary);
-     // Leave open water at the nape and crown. Only an arriving peak
-     // can briefly carry a glint through those two penumbras.
-     const incidence=clamp(.31+.36*flash**3+.47*peak+.07*local+.12*swell+.05*small);
-     const arcLight=incidence*clamp(flank+.7*peak+.17*swell);
-     points.push({x,y,x2:x-depth*nx,y2:y-depth*ny,x3:x+lip*nx,y3:y+lip*ny,
-       a:show*clamp(arcLight),fleck,rim:lens,flare,peak,swell})
-   }
-   rim(c,points,base*a,wall,g.lean);
-   for(let i=0;i<N;i+=2){
-     const b=points[i],{seed:d,nx,ny,theta}=samples[i];
-     if(b.a<.02)continue;
-     const wetTip=a*b.a*clamp(.86*b.flare+.91*b.peak+.32*b.swell);
-     if(wetTip<.072||d.z<(g.lean?.83:.65))continue;
-     if(!g.lean&&d.u>.44&&b.rim>.48){
-       const bead=a*b.a*b.rim,backX=b.x*.61+b.x2*.39,backY=b.y*.61+b.y2*.39;
-       liquid(c,backX,backY,.59+1.41*d.u*bead,bead,wall.at(backX,backY))
+     const face=outside(p,x,y,4);
+     const visible=smooth(0,7,gap)*face*smooth(0,.28,u);
+     if(visible<.018)continue;
+     const light=k.ink.at(x,y),opacity=base*a*visible;
+     const gleam=.5+.5*cos(13*arc-6.7*(t-s.delay)+.76*small+.53*slow);
+     const rippleHeight=(.14+.86*gleam**1.27)*(.84+.16*cos(34*arc+5.7*t));
+     const h=(1.42+auto*(.85+crest)+power*1.79+
+             rippleHeight*(auto*4.12+11.45*power+6.6*peak))*scale*(.82+.30*d.a);
+     // The inward tips may touch the hair but never enter the face.
+     const inner=min(h*align,gap-1,max(0,min(rx-p.rx,ry-(ny<0?roof:p.ry))+drift-4));
+     const outer=min(h*align,gap-1);
+     const direction=arc+.04*small+.025*slow;
+     const dx=cos(direction),dy=sin(direction);
+     const tx=x+outer*dx,ty=y+outer*dy;
+     if(outer>.34&&ink>.015){
+       const width=1.02+.23*power+.19*peak+.19*gleam;
+       const alpha=opacity*ink*smooth(.1,1.4,outer)*(.70+.30*gleam);
+       // Only the moving tips catch a hard reflection. On a white wall
+       // the body takes a blue shadow, without a border on both sides.
+       const x0=x-inner*dx,y0=y-inner*dy;
+       c.beginPath();c.moveTo(x0,y0);c.lineTo(tx,ty);
+       c.lineWidth=width+.48*light;c.globalAlpha=alpha;
+       c.strokeStyle=tones[Math.round(32*light)];c.stroke();
+       const shine=.18+.49*gleam+.23*peak;
+       c.beginPath();c.moveTo(x-inner*.28*dx,y-inner*.28*dy);c.lineTo(tx,ty);
+       c.strokeStyle=light>.42?'#e0fcff':'#fffefa';
+       c.lineWidth=width*.71;c.globalAlpha=alpha*shine;c.stroke()
      }
-     const rise=(.75+3.6*d.w+6*b.peak)*(.1+.9*d.a);
-     const x=b.x3+nx*rise,y=b.y3+ny*rise;
-     const spark=wetTip*clear(p,x,y,k.labels,false);
-     if(spark<.03)continue;
-     if(d.z>.94&&b.peak>.17){
-       glow(c,b.x,b.y,25,10,ny<0?'#a6ebff':'#ffdace',spark*.62,theta+PI/2);
-       reflection(c,b.x3,b.y3,.72+spark*.52,spark,d.h,2,wall.at(b.x3,b.y3))
+     c.globalAlpha=base;
+     if(align<1&&(!g.lean||i%3!==2)){
+       const size=min(gap,(.87+2.6*d.z**2)*(1-.65*align));
+       const visibility=a*visible*(1-align)*(.59+.39*d.w);
+       liquid(c,x,y,size,visibility,light,direction+PI/2,1+.98*align);
+       if(d.z>.53)reflection(c,x,y,.28+.19*size,visibility,d.h,0,light)
      }
-     liquid(c,x,y,.42+(1.46*d.b+.68*b.peak)*spark,spark,wall.at(x,y));
-     if(d.u>.52)reflection(c,x,y,.43+.4*spark,spark,d.h,0,wall.at(x,y))
+     // In silence a few small droplets survive as the short echo
+     // drains away. No line or outline remains between droplets.
+     const pearl=wetGain*(1-voiced)*align*(1-smooth(.28,.78,time));
+     if(d.z>.58&&pearl>.06&&outer>.45){
+       liquid(c,tx,ty,.9+1.25*d.w,pearl*visible*a,light,direction+PI/2,1.25)
+     }
+     const flash=clamp(.77*crest+peak+power*(gleam**3*.78+gleamPulse(time-.23-.77*d.u,.11,.24)));
+     if(d.z>.54&&outer>.6&&flash>.08){
+       const sparkle=flash*visible*ink*a;
+       if(d.z>.78&&flash>.43){
+         liquid(c,tx,ty,1.08+1.04*power,sparkle,light,direction+PI/2,1.28)
+       }
+       waveGleam(c,tx,ty,(i*17)%288,sparkle,gap,light)
+     }
    }
    c.restore()
  }
@@ -7155,7 +7166,9 @@ function ensembleHero(p,g,t=g.clock){
  // Compress against the sleeve for the first 80ms, then rise continuously.
  const rise=g.direct?smooth(.09,1.61,q.air||0):g.ensemble?smooth(0,1,lift):lift;
  const room=side<0?p.cx-p.rx-VIEW.left:VIEW.right-p.cx-p.rx;
- const birth=g.direct?1-.22*exp(-9*g.elapsed)*cos(16*g.elapsed):1;
+ // Querying the future landing must not inherit today's spring radius.
+ // The sliding water and the bubble use exactly the same contact patch.
+ const birth=g.direct&&t!==LAND_AT?1-.22*exp(-9*g.elapsed)*cos(16*g.elapsed):1;
  const radius=clamp(.5*room-3,23,36),r=radius*(1+.13*(1-travel)+.17*sin(rise*PI))*birth;
  // Take the inside of the arc high above the hair. Swing out before the
  // next name arrives, then follow the slope of the shoulder into the lift.
@@ -9433,7 +9446,7 @@ function stats(){return {s:0,ms:[],weak:0,tracked:0,events:{},inference:[],paint
 let windowStats=stats(),low=0,lastSample=-1;
 function finishSample(){
  if(!sample)return;
- reading={...summary(sample),mode:sample.mode,tracker:media.trackerMode,format:'v46',renderSize:[screen.width,screen.height],adaptive:game.lean};
+ reading={...summary(sample),mode:sample.mode,tracker:media.trackerMode,format:'v47',renderSize:[screen.width,screen.height],adaptive:game.lean};
  sample=null;$('report').disabled=false;
  set('testNote',reading.seconds+' 秒 · '+reading.fps+' fps · P95 '+reading.p95+' ms'+(reading.weakRatio==null?' · 静态样片':' · 弱跟随 '+Math.round(reading.weakRatio*100)+'%'));
  blink('测试完成，可在设置里保存数据')

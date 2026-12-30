@@ -298,6 +298,62 @@ const tide=(()=>{
      reflection(c,b.x-b.side*b.r*.76,b.y-.68*b.r,1.12,f,4,2,wall)
    }
  }
+ // One glint collects the small drops on the outer hairs. Gravity
+ // accelerates it towards the precise point shared by the bubble and
+ // impact solver. All samples use this frame's head, never a trail of
+ // historical camera positions.
+ function slidePoint(p,side,hit,phase){
+   const rail=new Side(p,side),k=rail.k;
+   const t=clamp(phase),u=t*(.40+.60*t);
+   const bend=clamp(1.35*p.rx/(1.35*p.rx+max(34,hit.y-p.cy)),.39,.74);
+   if(u<bend){
+     const angle=.21+(PI*.5-.21)*u/bend;
+     const h=k*(1.5-7.4*smooth(.46,1.29,angle)+.86*sin(angle*11));
+     return rail.arc(angle,h)
+   }
+   const v=(u-bend)/(1-bend),y=mix(p.cy,hit.y,v);
+   const hair=rail.hair(y)-k*(6.76+1.35*sin(7*v));
+   const x=mix(p.cx+side*hair,hit.x,smooth(.48,1,v));
+   return {x,y}
+ }
+ function slide(c,p,g,a,labels){
+   if(g.clock<.44||g.clock>=LAND_AT||g.water.previewSeconds!=null)return;
+   const bubble=ensembleHero(p,g,LAND_AT),side=bubble.side;
+   const hit=silkContact(new Side(p,side),bubble.x,bubble.r,0);
+   const u=(g.clock-.44)/(LAND_AT-.44);
+   const k=clamp(p.rx/112,.74,1.18),ink=waterInk(c,p);
+   const power=a*smooth(0,.12,u),n=g.lean?7:12;
+   c.save();c.lineCap='round';
+   let prev=slidePoint(p,side,hit,u);
+   for(let j=1;j<=n;j++){
+     const f=1-j/(n+1);
+     const b=slidePoint(p,side,hit,u-.102*j/n);
+     let show=power*f*f;
+     for(const o of labels)show*=smooth(o.r-1,o.r+3,Math.hypot(o.x-b.x,o.y-b.y));
+     if(show>.02){
+       const wall=ink.at(b.x,b.y);
+       c.beginPath();c.moveTo(prev.x,prev.y);c.lineTo(b.x,b.y);
+       c.lineWidth=k*(1.43+f*1.42);c.globalAlpha=show*.61;
+       c.strokeStyle=wall>.4?'#3c648e':'#a8e6ff';c.stroke();
+       c.lineWidth=k*(.33+1.12*f);c.globalAlpha=show;c.strokeStyle='#fcffff';c.stroke()
+     }
+     prev=b
+   }
+   c.restore();
+   for(const [delay,size] of [[0,3.32],[.066,1.46],[.12,.86]]){
+     const pt=slidePoint(p,side,hit,u-delay);
+     let show=power*smooth(delay,delay+.08,u);
+     for(const o of labels)show*=smooth(o.r-2,o.r+4,Math.hypot(o.x-pt.x,o.y-pt.y));
+     if(show<.012)continue;
+     const light=ink.at(pt.x,pt.y),v=slidePoint(p,side,hit,u-delay-.008);
+     liquid(c,pt.x,pt.y,k*size,show,light,Math.atan2(v.x-pt.x,pt.y-v.y),1.39);
+     if(delay===0){
+       glow(c,pt.x,pt.y,13,11,'#bceaff',.43*show);
+       const flash=.23+.77*(.5+.5*sin(18*u+.3))**4;
+       reflection(c,pt.x-1,pt.y-1,1.12,show*flash,4,2,light)
+     }
+   }
+ }
  function stage(c,p,g,b,alpha=1,labels=[b]){
    if(!enabled()||!c.drawImage||typeof document==='undefined'||!b||alpha<.008)return;
    const q=g.q,sec=g.elapsed,hit=q.impact;
@@ -316,6 +372,7 @@ const tide=(()=>{
    room(c,p,t,dt,age,gain,wall,side);
    if(!idle)near(c,p,t,-side,gain*.82,wall);
    if(!idle&&(p.sampleId==null||p.quality>=.22)){
+     if(!hit)slide(c,p,g,gain,labels);
      // Gesture water has its own lifetime, including the mirror phase.
      if(hit){
        const sleeve=p.exposure?localExposure(p.exposure,hit.x,hit.y):wall;
@@ -387,5 +444,5 @@ const tide=(()=>{
    }
    c.restore()
  }
- return {stage,mirror,enabled,projectile,glow,liquid,outside}
+ return {stage,mirror,enabled,projectile,glow,liquid,outside,slidePoint}
 })();

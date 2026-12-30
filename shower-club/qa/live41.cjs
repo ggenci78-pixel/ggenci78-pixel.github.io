@@ -25,7 +25,7 @@ try{
      }
    })});
  });
- await p.goto('http://127.0.0.1:5206/?glow=1&auto=1&practice=1');
+ await p.goto('http://127.0.0.1:5207/?glow=1&auto=1&practice=1');
  await p.waitForSelector('#daySample:enabled');
  await p.evaluate(async data=>{
    const im=new Image();im.src='data:image/webp;base64,'+data;await im.decode();

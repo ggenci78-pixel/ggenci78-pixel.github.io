@@ -4,7 +4,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  const b=await chromium.launch({executablePath:process.env.CHROME_PATH||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:true});
  try{
   const p=await b.newPage({viewport:{width:1440,height:900},permissions:[]}),errors=[],requests=[];
-  const base=process.env.URL||'http://127.0.0.1:5206/';
+  const base=process.env.URL||'http://127.0.0.1:5207/';
   p.on('pageerror',e=>errors.push(e.message));
   p.on('request',r=>{if(['POST','PUT','PATCH'].includes(r.method()))requests.push(r.url())});
   await p.goto(base+'study.html');

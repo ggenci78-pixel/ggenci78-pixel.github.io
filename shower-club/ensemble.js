@@ -10,7 +10,9 @@ function ensembleHero(p,g,t=g.clock){
  // Compress against the sleeve for the first 80ms, then rise continuously.
  const rise=g.direct?smooth(.09,1.61,q.air||0):g.ensemble?smooth(0,1,lift):lift;
  const room=side<0?p.cx-p.rx-VIEW.left:VIEW.right-p.cx-p.rx;
- const birth=g.direct?1-.22*exp(-9*g.elapsed)*cos(16*g.elapsed):1;
+ // Querying the future landing must not inherit today's spring radius.
+ // The sliding water and the bubble use exactly the same contact patch.
+ const birth=g.direct&&t!==LAND_AT?1-.22*exp(-9*g.elapsed)*cos(16*g.elapsed):1;
  const radius=clamp(.5*room-3,23,36),r=radius*(1+.13*(1-travel)+.17*sin(rise*PI))*birth;
  // Take the inside of the arc high above the hair. Swing out before the
  // next name arrives, then follow the slope of the shoulder into the lift.
