@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#11122b"><link rel="icon" href="data:,"><title>Shower Club · 浴室歌姬 | Bubble FM</title><style>%CSS%</style><style id="warmLook">%WARM%</style><style>%LOOK%</style>
+</head>
+<body>
+<div class="atmos" aria-hidden="true"><div class="glow"></div><div class="soap s1"></div><div class="soap s2"></div><div class="soap s3"></div><div class="soap s4"></div><div class="soap s5"></div><div id="stars"></div></div>
+<header class="mast">
+ <div class="brand"><i class="brandMark"><b></b><b></b><b></b><b></b><b></b></i>Bubble<span>FM</span><small>浴室歌姬</small></div>
+ <nav id="modes" aria-label="选择画面来源">
+  <button id="demo" aria-pressed="true">~Clapperboard~<span>样片互动</span></button>
+  <button id="camera" aria-pressed="false" title="摄像头互动">~Video~<span class="cameraOff">开摄像头</span><span class="cameraOn">关闭镜头</span></button>
+  <button id="file" aria-pressed="false">~Upload~本地视频</button>
+ </nav>
+ <input id="pick" type="file" accept="video/*" hidden>
+ <div class="options">
+  <button id="switchLook" class="switchLook" title="切换画面风格"><i></i><span>融合</span></button>
+  <button id="trio" aria-label="多人合奏和单人签名，三屏同步" title="多人合奏和单人签名，三屏同步">~PanelTopClose~三屏同看</button>
+  <button id="sound" title="开启音效" aria-label="开启音效" aria-pressed="false">~VolumeX~~Volume2~</button>
+  <button id="how" aria-haspopup="dialog" title="玩法说明" aria-label="玩法说明">~CircleHelp~<span>玩法说明</span></button>
+  <button id="tools" title="设置与测试" aria-label="设置与测试" aria-haspopup="dialog">~SlidersHorizontal~</button>
+ </div>
+</header>
+<main>
+ <aside id="identity">
+  <div class="kicker"><i></i> LIVE GIFT STUDIO</div>
+  <h1>Shower<br><em>Club<svg aria-hidden="true" viewBox="0 0 62 62"><path d="M27 3Q26 28 4 32Q24 31 24 59Q28 33 49 30Q26 31 27 3M52 0Q51 11 43 13Q51 12 51 24Q52 14 61 12Q52 12 52 0"/></svg></em></h1>
+  <h2>浴室歌姬</h2>
+  <p class="tagline">送一颗泡泡，留一段回声。<br>让声音在雾镜上写下你的名字。</p>
+  <button id="trailer">~Play~<span>三人同送</span><small>6 s</small></button>
+ </aside>
+ <section id="stage" aria-label="模拟直播间">
+  <div id="previewModes">
+   <div role="group" aria-label="样片背景" id="sampleLight">
+    <button id="warmSample" aria-pressed="true" disabled>暖房</button>
+    <button id="daySample" aria-pressed="false" disabled>白墙</button>
+   </div>
+   <button id="voiceOnly" title="开麦试唱" aria-label="开麦试唱" aria-pressed="false">~MicOff~~Mic~<span>开麦试唱</span><span>关闭麦克风</span></button>
+   <div id="media" hidden>
+     <button id="microphone" title="开启麦克风" aria-pressed="false">~MicOff~~Mic~<span>开麦</span></button>
+     <div class="info"><i id="meter"></i><span id="track" role="status"></span></div>
+     <button id="calibrate" title="点脸校准" aria-pressed="false">~ScanFace~<span>点脸校准</span></button>
+     <button id="quit" title="关闭输入" aria-label="关闭输入">~X~</button>
+   </div>
+  </div>
+  <div id="viewer">
+   <canvas id="screen" width="720" height="1280" tabindex="0" aria-label="互动舞台。送出后自动播放，起雾后可以写字。"></canvas>
+   <div id="monitor">
+    <div id="host"><div class="avatar"></div><strong id="hostName">Mia</strong><span class="live">LIVE</span></div>
+    <span id="recTimer" hidden></span><span id="source">样片互动</span>
+    <button id="wide" title="清屏" aria-label="清屏">~Maximize~~Minimize~</button>
+   </div>
+   <div id="callout" hidden></div>
+   <button id="ownCard" class="cardBadge" hidden><i class="mistThumb" aria-hidden="true"></i><span><b id="ownName"></b><small>查看我的留名卡</small></span>~ChevronDown~</button>
+   <div class="room">
+    <div id="comments"></div>
+    <button id="heart" title="点赞" aria-label="点赞">~Heart~<span>128</span></button>
+   </div>
+   <div id="prompt" aria-live="polite"><span id="wave" aria-hidden="true" hidden><i></i><i></i><i></i><i></i><i></i></span><span id="tip">正在准备样片…</span><button id="action" disabled></button></div>
+   <div id="filmbar"><i></i></div>
+   <div id="overlay" hidden><button id="captureEnd">结束录制</button></div>
+   <div id="error" role="alert" hidden></div>
+  </div>
+  <div class="controls">
+   <button id="play" title="播放演示" aria-label="播放演示">~Play~~Pause~</button>
+   <button id="again" title="重置画面" aria-label="重置画面">~RotateCcw~</button>
+   <button id="chat" aria-pressed="true" title="隐藏评论" aria-label="隐藏评论">~MessageCircle~</button>
+   <span class="split"></span>
+   <button id="write" title="雾镜手写" aria-label="雾镜手写">~PenLine~</button>
+   <button id="save" title="保存照片" aria-label="保存照片">~Camera~</button>
+   <button id="record" aria-pressed="false" aria-label="录制画面" title="录制画面"><i></i></button>
+   <a id="take" hidden title="保存视频" aria-label="保存视频">~Download~</a>
+  </div>
+  <div id="brush" hidden>
+   <button id="undo">~Undo2~撤销</button><button id="clear">~Eraser~重写</button><button id="replay">~Play~回放</button><button id="saveInk" title="保存手迹图片" aria-label="保存手迹图片">~Camera~</button><button id="exitInk">完成</button>
+  </div>
+ </section>
+ <article>
+  <div id="giftDesk">
+   <div class="row panelHead"><h3>互动礼物</h3>
+   <button id="history" aria-label="送礼记录" title="送礼记录">~History~<span>送礼记录</span><b id="pendingCount" hidden></b></button></div>
+   <div class="product">
+    <div class="artwork">
+      <i class="orbit"></i><i class="orbit second"></i><i class="shine"></i>
+      <img id="icon" src="data:image/png;base64,%ICON%" alt="透明声纹泡泡">
+    </div>
+    <div class="giftname"><strong>声光泡泡</strong><span id="line">×10 · 雾镜留名</span></div>
+   </div>
+   <div id="tiers" role="group" aria-label="连送数量">
+    <button data-n="1" aria-pressed="false"><b>×1</b><span>落肩</span></button>
+    <button data-n="3" aria-pressed="false"><b>×3</b><span>回声</span></button>
+    <button data-n="5" aria-pressed="false"><b>×5</b><span>音波</span></button>
+    <button data-n="10" aria-pressed="true"><b>×10</b><span>签名</span></button>
+   </div>
+   <ol id="roster" hidden aria-label="本轮送礼观众"></ol>
+   <div id="crowdRoster" role="group" aria-label="已送礼，点昵称切换视角" hidden></div>
+   <p id="tierHint">单人送满 10 颗，雾镜写下你的名字</p>
+   <div class="groupActions">
+   <button id="ten"><span>十人合奏</span></button>
+   <button id="dew">十人留名</button>
+   <button id="relay" data-state="idle" aria-label="错峰连送">
+    <span class="faces" aria-hidden="true"></span><span id="relayText">错峰连送</span><small id="relayTime">3 人 · 7 s</small>
+   </button>
+   </div>
+   <button id="send">~Gift~~Pause~~Play~<span>送出 ×10</span></button>
+  </div>
+  <p id="status">模拟送礼 · 仅在本机处理</p>
+ </article>
+</main>
+%COMPARE%
+<dialog id="cardDialog" aria-labelledby="cardTitle">
+ <div class="row"><h3 id="cardTitle">我的留名卡</h3><button class="x" id="closeCard" data-dismiss aria-label="关闭留名卡">~X~</button></div>
+ <canvas id="cardCanvas" role="img" aria-label="个人留名卡"></canvas>
+ <p id="cardNote"></p>
+ <button id="saveCard" class="primary">~Download~保存留名卡</button>
+</dialog>
+<dialog id="help">
+ <div class="row"><h3>怎么玩</h3><button class="x" data-dismiss aria-label="关闭">~X~</button></div>
+ <h4>让泡泡跟着你动</h4>
+ <p>点「开摄像头」，让头顶和两肩都入镜。画面就绪后自动预演。循环试镜时可点「停止循环」，也能直接送出新礼物。轻抬一侧肩膀，会溅起一簇水珠。向一侧歪头，亮水珠会绕过发顶向那边滑落。回正后可以再试。</p>
+ <h4>让水光和音波跟着声音起伏</h4>
+ <p>点「开麦试唱」并允许麦克风访问。说句话，或者一长两短地哼几声。先轻声哼，再慢慢唱响。声起时，水波沿肩头两侧传向发顶。收声后余波逐渐回落，起雾前水波消失。保持安静或不开麦也能看完整段特效。</p>
+ <h4>送一颗，还是送十颗</h4>
+ <p>选好数量后点「送出」，模拟观众 Luna 送礼。×1 落肩溅起水花，×3 让两肩互相回应，×5 展开一圈音波。单人送满 10 颗就有自己的留名卡，雾镜会写下送礼人的昵称。点卡片即可保存，不用等特效结束。</p>
+ <h4>十个人一起送</h4>
+ <p>点「十人合奏」看十人各送五颗。点「十人留名」看每人送十颗，送出时个人卡立即可存，最后在同一面雾镜上一起留名。昵称泡泡在主播两侧分批弹出，最多同时显示四颗。送礼人自己的泡泡优先亮起。点「三屏同看」可同时观察主播、送礼人和普通观众。点下方昵称可以换到另一位观众的视角，整段动画会继续播放。</p>
+ <h4>三位观众连续送礼</h4>
+ <p>点「三人同送」看 Luna、星月和 Noah 一起送出 ×5，或点「错峰连送」让他们每隔约两秒送一次。昵称泡泡随礼物出现，汇成一道音波。不同账号的礼物不会合并触发签名。</p>
+ <p class="muted">这里模拟送礼，不会扣费。自动样片使用静态人像和模拟输入，开麦后用实际音量。摄像头或本地视频的预览不计入送礼记录。画面与声音仅在本机处理。</p>
+ <button class="primary" data-dismiss>开始体验</button>
+</dialog>
+<dialog id="orders"><div class="row"><h3>送礼记录</h3><button class="x" data-dismiss aria-label="关闭">~X~</button></div>
+ <div id="records"></div><p>只保留本次打开页面后的最近 20 笔模拟送礼。同一个账号可连送升级，超过十份的部分进入下一轮。</p>
+ <button id="flush">结束本轮并清空队列</button></dialog>
+<dialog id="lab">
+ <div class="row"><h3>设置与测试</h3><button class="x" id="close" data-dismiss aria-label="关闭">~X~</button></div>
+ <label class="setting"><span>延时 5 秒送礼<small>留出入镜时间</small></span><input type="checkbox" id="delay"></label>
+ <label class="setting"><span>播放本地视频原声<small>开麦时自动静音</small></span><input type="checkbox" id="original"></label>
+ <label class="setting"><span>录制时保留麦克风声音<small>需先开麦，仅保存到本机。默认录制无声画面。</small></span><input type="checkbox" id="includeMic"></label>
+ <label class="setting"><span>直播间评论与点赞<small>画面导出不含直播界面</small></span><input type="checkbox" id="roomEnabled" checked></label>
+ <details id="effectsLab">
+  <summary>特效实验室</summary>
+  <div class="tuning">
+   <h4>水光样式</h4>
+   <div role="group" aria-label="水面反光">
+    <button id="plainWater" aria-pressed="false">细线</button>
+    <button id="starWater" aria-pressed="false" title="星芒">星芒</button>
+    <button id="softWater" aria-pressed="false" title="原版水光">水光</button>
+    <button id="naturalWater" aria-pressed="true" title="落肩水花与回声">水花</button>
+   </div>
+   <h4>单人送礼的泡泡布局</h4>
+   <div role="group" aria-label="单人送礼的泡泡布局">
+    <button id="onePearl" aria-pressed="false" title="只显示昵称泡泡">单泡</button>
+    <button id="twoPearls" aria-pressed="true" title="在昵称泡泡对面加一颗小声纹泡泡">双泡</button>
+   </div>
+   <p class="muted">切换至「融合」可试不同水光样式。关闭设置即可查看，回到「水花」和「双泡」恢复默认效果。</p>
+  </div>
+ </details>
+ <details id="developer"><summary>性能与触发记录</summary>
+  <pre id="metrics"></pre><ol id="events"></ol>
+  <div class="row"><button id="bench">采样 60 秒</button><button id="report" disabled>导出数据</button></div>
+  <p id="testNote">采样只统计运行数据，不含人像、昵称或声音。固定回放使用样片及预设音量。</p>
+ </details>
+ <div class="row"><button id="force">测试彩虹泡泡</button><button id="fixed">固定回放</button></div>
+ <div class="row"><button id="clearRound">清空本轮</button><a id="asset" download="Shower-Club-Prism.png">保存礼物图标</a></div>
+</dialog>
+<dialog id="result"><div id="still"></div><div class="row"><span>长按或右键保存画面</span><button id="back" data-dismiss>完成</button></div></dialog>
+<noscript>请用支持 JavaScript 的浏览器打开。</noscript>
+<script>%SOURCE%</script>
+</body></html>

@@ -1,0 +1,97 @@
+'use strict';
+// Build a separate in-browser acceptance fixture with simulated events only.
+const fs=require('node:fs');
+require('./build.cjs').build();
+const html=fs.readFileSync('dist/index.html','utf8');
+const test=()=>{
+const expect=(x,msg)=>{if(!x)throw Error(msg)};
+const jump=n=>{for(let k=0;k<n;k++)game.step(1/(30*game.speed),pose);
+paint(ctx);
+sync()};
+expect(selected===10&&$('tiers').querySelector('[aria-pressed="true"]')?.dataset.n==='10','default ×10');
+$('send').click();
+jump(192);
+expect(game.count===10&&game.canSign&&game.mist&&game.name==='Luna','automatic ×10 mirror');
+expect(game.q.catchKind==='flow'&&game.signal==='timed','hands-free ×10');
+$('again').click();
+pickTier(1);
+$('send').click();
+$('send').click();
+$('send').click();
+expect(game.tier===3&&game.name==='Luna','combo');
+jump(69);
+expect(!game.q.caught&&game.practice,'landing');
+jump(98);
+expect(game.q.catchKind==='flow'&&game.signal==='timed'&&!game.canSign&&!game.mist,'hands-free ×3 echo');
+const echoDuration=game.finishDuration;
+startTicket({n:5,name:guests[1].name,opt:{senderId:guests[1].id,eventId:++seq,practice:true}});
+expect(game.queue.length===1,'queue');
+jump(70);
+expect(game.name==='星月'&&game.tier===5,'queued ×5 starts');
+jump(150);
+expect(game.signal==='timed'&&game.finishDuration>echoDuration&&game.active,'strong ×5 wave');
+expect(!game.canSign&&!game.mist&&!keepsake&&!document.body.classList.contains('fog'),'no ×5 mirror');
+jump(90);
+expect(game.done&&!keepsake,'×5 retires without a signature');
+log('default ×10, combo, reply, queue and strong ×5 wave OK');
+$('again').click();
+pickTier(5);
+$('send').click();
+$('send').click();
+expect(game.count===10&&game.canSign&&!game.queue.length,'same sender ×5 + ×5 reaches ×10');
+jump(192);
+expect(game.mist,'combined ×10 mirror');
+$('force').click();
+jump(84);
+expect(st.dot,'rare');
+expect(game.name==='Luna'&&game.q.name===game.name,'automatic sender name');
+jump(146);
+expect(game.tier===10&&game.awarded&&game.mist,'automatic ×10 prism');
+log('automatic prism, mirror OK');
+$('write').click();
+sync();
+expect(manual&&paused,'manual');
+
+const b=screen.getBoundingClientRect(),ptr=(x,y)=>({button:0,isPrimary:true,pointerId:32,clientX:b.x+b.width*x,clientY:b.y+b.height*y,preventDefault(){}});
+
+screen.onpointerdown(ptr(.14,.18));
+screen.onpointermove(ptr(.47,.1));
+screen.onpointerup(ptr(.47,.1));
+jump(0);
+expect(st.lines.length,'line');
+$('replay').click();
+expect(!paused&&game.mistAge===0,'replay');
+jump(98);
+$('undo').click();
+expect(!st.lines.length,'undo');
+$('exitInk').click();
+log('ink/replay/undo OK');
+$('fixed').click();
+expect(pending?.n===10&&pending.opt.fixed,'fixed ×10');
+send({restart:true});
+expect(!game.fixed,'fixed reset');
+$('tools').click();
+expect($('lab').open,'open');
+$('flush').click();
+expect(!game.active,'reset');
+log('fixed + lab reset OK');
+$('demo').click();
+$('play').click();
+expect(pending?.n===10,'×10 countdown');
+startTicket(pending);
+pending=null;
+jump(62);
+freeze(true);
+sync();
+
+ log("PASS • interactive replay");
+};
+const marker='still();paint(ctx);sync();';
+if(!html.includes(marker))throw Error('Verify entry point');
+const banner=`<pre id="qaLog" style="position:fixed;top:0;left:0;font:14px monospace;background:white;color:#243990;z-index:80;white-space:pre-wrap;pointer-events:none">Starting…\n</pre>
+<script>function log(...t){document.querySelector('#qaLog').textContent+=t.join(' ')+'\\n'}
+window.onerror=(s,u,l,c,e)=>log('FAIL',s,l,c,e?.stack?.slice(0,340))
+</script>`;
+fs.mkdirSync('qa',{recursive:true});
+fs.writeFileSync('qa/smoke.html',html.replace('<script>',()=>banner+'<script>').replace(marker,()=>marker+';('+test.toString()+')();'));
+console.log('Open qa/smoke.html in a modern browser. Expect PASS in the log.');

@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>Shower Club · 两次送礼体验</title>
+<style>
+*{box-sizing:border-box} [hidden]{display:none!important}
+:root{color-scheme:dark;--gold:#edd3ab;--soft:#c0b8af;--line:#f6e5ce29}
+body{margin:0;background:radial-gradient(ellipse at 66% 0%,#342a21 0%,transparent 53%),#161514;color:#f7f2eb;font:16px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;min-height:100vh;min-height:100dvh}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);padding:10px 19px;background:#24211f;color:#f4e9d9;border-radius:25px;min-height:44px}
+button:hover:not(:disabled){border-color:var(--gold)}button:disabled{opacity:.43;cursor:default}button:focus-visible,input:focus-visible+span{outline:2px solid #ffe5bc;outline-offset:3px}
+.primary{background:var(--gold);color:#241c15;font-weight:600;border-color:transparent}.primary:hover{background:#fae1bd}
+header,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{width:min(1120px,91%);height:72px;margin:auto;border-bottom:1px solid var(--line)}
+em{font:italic 26px Georgia,serif;color:var(--gold)}
+#export{font-size:13px;min-height:36px;padding:6px 15px;background:transparent}
+.page{width:min(590px,89%);margin:clamp(31px,9vh,100px) auto 0;padding-bottom:48px}
+.eyebrow{letter-spacing:.14em;color:var(--gold);font-size:12px;font-weight:600}
+h1,h2{font:600 clamp(28px,4.4vw,46px)/1.35 "Songti SC","STSong",serif;letter-spacing:.02em;margin:16px 0}
+h2{font-size:clamp(26px,3.6vw,36px)}
+p{color:var(--soft);margin:12px 0}small{display:block;color:#aaa097;font-size:13px;margin:17px 0}strong{color:var(--gold);font-weight:600}
+.actions{margin-top:28px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#watch{width:min(1320px,98%);margin:0 auto}
+#watch .row{padding:12px 2%;font-size:15px}
+#screen{width:100%;height:max(500px,calc(100vh - 182px));height:max(500px,calc(100dvh - 182px));background:#121214;border-radius:14px;overflow:hidden}
+iframe{display:block;width:100%;height:100%;border:0}
+body.watching header{display:none}body.watching #screen{height:max(480px,calc(100vh - 110px));height:max(480px,calc(100dvh - 110px))}
+#watch #bar{padding:8px 2% max(8px,env(safe-area-inset-bottom));justify-content:center}
+#watch h2{font-family:inherit;font-weight:600;line-height:1.2;margin:0;font-size:17px}#watch .caption{color:var(--soft);font-size:14px}
+fieldset{padding:20px 0 24px;margin:0;border:none;min-width:0}
+legend{padding:0;font-weight:500}
+form{margin:28px 0 6px}
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+label{position:relative;cursor:pointer}label input{position:absolute;opacity:0;left:15px;top:15px}
+label span{display:flex;align-items:center;justify-content:center;border-radius:13px;background:#ffffff06;border:1px solid var(--line);color:#d3cdc4;min-height:55px;padding:10px}
+label:hover span{border-color:#edd3ab66}input:checked+span{background:#edd3ab1e;color:#ffe3b8;border-color:var(--gold)}
+table{width:100%;margin:24px 0;border-collapse:collapse;text-align:left;font-size:15px}th,td{border-bottom:1px solid var(--line);padding:13px 5px}th{font-weight:500;color:var(--soft)}
+#intro .primary{margin-top:20px;padding-inline:28px}
+@media(max-width:680px){header{height:62px}em{font-size:22px}#watch{width:100%}#screen{border-radius:0}#watch .caption{font-size:12px}#watch h2{font-size:15px}#watch .row{padding:10px 14px}#watch button{font-size:14px;padding:8px 15px}body.watching #screen{height:max(510px,calc(100dvh - 104px - env(safe-area-inset-bottom)))}table{font-size:13px}button{font-size:15px}.page{margin-top:42px}label span{font-size:15px}}
+</style>
+</head>
+<body>
+<header><em>Shower Club</em><button id="export" disabled>导出本场 · 0 份</button></header>
+<main>
+<section class="page" id="intro">
+<div class="eyebrow">BUBBLE FM　 /　 送礼体验</div>
+<h1>同一间歌房，<br>体验两次送礼。</h1>
+<p>想象你正在看一场唱歌直播。你和另外九位观众各送出十颗泡泡。请从<strong>送礼人</strong>的画面里找找自己的昵称，看看歌手如何回应。</p>
+<p>两次体验顺序随机。每次看完回答两个小问题，再选出下次更愿意使用的版本。可以重看，不用真的付费。</p>
+<button class="primary" id="start">开始第一次体验　→</button>
+<small>匿名体验，无需摄像头或麦克风。答案仅在此页面内存中保存，不上传。刷新或关闭前可导出本场全部答卷。</small>
+</section>
+<section id="watch" hidden>
+<div class="row"><h2 id="round"></h2><span class="caption">请留意「送礼人」画面中的昵称</span></div>
+<div id="screen"></div>
+<div id="bar" class="row"><button id="retry">重新载入</button><button id="rate" class="primary" disabled>画面载入中…</button></div>
+</section>
+<section class="page" id="questions" hidden>
+<div class="eyebrow" id="number"></div><h2>刚才的体验怎么样？</h2>
+<form id="ratings">
+<fieldset><legend>找到自己的昵称容易吗？</legend>
+<div class="choices">
+<label><input required type="radio" name="ease" value="easy"><span>很好找</span></label>
+<label><input type="radio" name="ease" value="effort"><span>找了一会儿</span></label>
+<label><input type="radio" name="ease" value="missed"><span>没找到</span></label>
+<label><input type="radio" name="ease" value="unsure"><span>没留意</span></label>
+</div></fieldset>
+<fieldset><legend>礼物特效影响你看主播了吗？</legend>
+<div class="choices">
+<label><input required type="radio" name="distraction" value="none"><span>完全没有</span></label>
+<label><input type="radio" name="distraction" value="slight"><span>有一点</span></label>
+<label><input type="radio" name="distraction" value="strong"><span>很明显</span></label>
+<label><input type="radio" name="distraction" value="unsure"><span>说不清</span></label>
+</div></fieldset>
+<div class="actions"><button type="button" id="again">再看一次</button><button id="next" class="primary"></button></div>
+</form></section>
+<section class="page" id="pick" hidden>
+<div class="eyebrow">最后一题</div><h2>下次还想送礼吗？</h2>
+<form id="choice"><fieldset><legend>如果礼物价格相同，下次你更愿意选哪一次的体验？</legend><div class="choices">
+<label><input type="radio" required name="preference" value="first"><span>第一次</span></label>
+<label><input type="radio" name="preference" value="second"><span>第二次</span></label>
+<label><input type="radio" name="preference" value="either"><span>都可以</span></label>
+<label><input type="radio" name="preference" value="neither"><span>都不想再送</span></label>
+</div></fieldset>
+<button class="primary">提交并查看差异</button></form></section>
+<section class="page" id="done" hidden>
+<div class="eyebrow">已保存在本页</div><h2>两次送礼，差在哪里？</h2>
+<p>两次都有公共雾镜。<strong id="withCard"></strong>还给送礼人一张单独的留名卡，可以打开并保存到本机。</p>
+<table><thead><tr><th>顺序</th><th>个人卡</th><th>找昵称</th><th>打扰感</th></tr></thead><tbody id="answers"></tbody></table>
+<p>你的选择　<strong id="picked"></strong></p>
+<p>本场已完成 <strong id="total"></strong> 份。选择带卡 <span id="card"></span> 份，选择无卡 <span id="plain"></span> 份，都可以 <span id="either"></span> 份，都不再送 <span id="neither"></span> 份。</p>
+<small>这些回答只反映模拟场景中的主观偏好，无法推算真实支付转化。可在顶部导出匿名 JSON，刷新后清空。</small>
+<div class="actions"><button id="restart" class="primary">下一位体验者　→</button></div>
+</section>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const results=[];
+let answers=[],order=[],index=0;
+function view(id){
+ for(const node of document.querySelectorAll('main>section'))node.hidden=node.id!==id;
+ document.body.classList.toggle('watching',id==='watch');
+ if(id!=='watch')$('screen').replaceChildren();
+ const heading=$(id).querySelector('h1,h2');heading.tabIndex=-1;heading.focus({preventScroll:true});
+ window.scrollTo(0,0)
+}
+function show(){
+ $('round').textContent=index?'第二次体验':'第一次体验';
+ $('rate').disabled=true;$('rate').textContent='画面载入中…';
+ view('watch');
+ const frame=document.createElement('iframe');
+ frame.title=$('round').textContent+' · 十人留名';
+ frame.allow='camera \'none\'; microphone \'none\'';
+ frame.src='index.html?trio=1&chorus=1&study='+order[index];
+ frame.onload=()=>{
+   if(!frame.isConnected)return;
+   const doc=frame.contentDocument;
+   if(doc&&!doc.querySelector('#compare')){
+     $('rate').textContent='加载失败，请重新载入';return
+   }
+   $('rate').disabled=false;$('rate').textContent='看完了，去评价'
+ };
+ $('screen').replaceChildren(frame)
+}
+$('start').onclick=()=>{
+ order=Math.random()<.5?['card','plain']:['plain','card'];
+ answers=[];index=0;$('ratings').reset();$('choice').reset();show()
+};
+$('retry').onclick=$('again').onclick=show;
+$('rate').onclick=()=>{
+ $('number').textContent=index?'第二次体验　/　02':'第一次体验　/　01';
+ $('next').textContent=index?'比较两次体验　→':'开始第二次体验　→';
+ view('questions')
+};
+$('ratings').onsubmit=e=>{
+ e.preventDefault();
+ answers.push({version:order[index],...Object.fromEntries(new FormData(e.target))});
+ if(index===0){index++;e.target.reset();show()}else view('pick')
+};
+$('choice').onsubmit=e=>{
+ e.preventDefault();if($('pick').hidden)return;
+ const preference=new FormData(e.target).get('preference');
+ const selected=preference==='first'?order[0]:preference==='second'?order[1]:preference;
+ results.push({trials:answers,preference,selected});
+ $('withCard').textContent=order[0]==='card'?'第一次':'第二次';
+ $('picked').textContent={card:'带个人留名卡',plain:'无个人留名卡',either:'都可以',neither:'都不想再送'}[selected];
+ $('answers').replaceChildren();
+ for(const [i,item] of answers.entries()){
+   const tr=$('answers').insertRow();
+   for(const v of [i?'第二次':'第一次',item.version==='card'?'有':'无',
+    {easy:'很好找',effort:'找了一会儿',missed:'没找到',unsure:'没留意'}[item.ease],
+    {none:'完全没有',slight:'有一点',strong:'很明显',unsure:'说不清'}[item.distraction]])tr.insertCell().textContent=v
+ }
+ for(const key of ['card','plain','either','neither'])$(key).textContent=results.filter(r=>r.selected===key).length;
+ $('total').textContent=results.length;$('export').disabled=false;
+ $('export').textContent='导出本场 · '+results.length+' 份';view('done')
+};
+$('restart').onclick=()=>view('intro');
+$('export').onclick=()=>{
+ const data={study:'Shower Club ×10',measure:'self-reported preference, no payments',responses:results};
+ const src=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+ const a=document.createElement('a');a.href=src;a.download='Shower-Club-study-'+results.length+'.json';a.click();
+ setTimeout(()=>URL.revokeObjectURL(src),10000)
+};
+</script></body></html>

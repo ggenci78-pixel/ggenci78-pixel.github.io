@@ -1,0 +1,70 @@
+<section id="compare" data-phase="entry" aria-label="三种直播视角同步演示" hidden>
+ <header class="compareHead">
+  <div class="brand"><i class="brandMark"><b></b><b></b><b></b><b></b><b></b></i>Bubble<span>FM</span></div>
+  <div class="compareTitle" role="group" aria-label="切换送礼场景">
+    <button id="sceneCrowd" aria-pressed="true"><span>十人合奏</span><small>各 ×5</small></button>
+    <button id="sceneDew" aria-pressed="false"><span>十人留名</span><small>各 ×10</small></button>
+    <button id="sceneSolo" aria-pressed="false"><span>单人签名</span><small>×10</small></button>
+  </div>
+  <div class="compareTools">
+   <button id="compareLook" class="switchLook" title="切换画面风格"><i></i><span>融合</span></button>
+   <button id="compareAudio" title="开启音效" aria-label="开启音效">~VolumeX~~Volume2~</button>
+   <button id="compareExit" title="返回单屏" aria-label="返回单屏">~PanelTopClose~<span>单屏体验</span></button>
+  </div>
+ </header>
+ <div class="triptych">
+  <div class="compareStage">
+   <section class="channel channelHost">
+    <div class="channelCaption"><span>~Mic~主播</span><small>Mia</small></div>
+    <div class="feed">
+     <canvas id="hostView" width="540" height="960" aria-label="主播画面"></canvas>
+     <div class="feedLive"><b>LIVE</b><i></i><span id="hostClock">02:18</span></div>
+     <div class="hostMeter"><i></i><i></i><i></i><i></i><i></i></div>
+     <button class="receive" id="hostGifts" aria-label="查看收礼明细">
+      <img id="hostIcon" alt=""><span><strong>收到 <b id="hostTotal">50</b> 颗泡泡</strong><small id="hostBy">Luna、星月等 10 人</small></span>~ChevronDown~
+     </button>
+    </div>
+    <p id="hostNote" data-short="合并收礼">轻量音波，点开收礼明细看全部昵称</p>
+   </section>
+   <section class="channel channelSender" data-priority="true">
+    <div class="channelCaption"><span>~Gift~送礼人</span><label class="actor"><select id="compareSender" title="切换送礼人视角" aria-label="切换送礼人视角"></select>~ChevronDown~</label></div>
+    <div class="feed">
+     <canvas id="senderView" width="540" height="960" aria-label="送礼人画面"></canvas>
+     <div class="feedLive"><b>LIVE</b><i></i>Mia</div>
+     <button id="trioCard" class="cardBadge" hidden><i class="mistThumb" aria-hidden="true"></i><span><b id="trioOwner"></b><small>查看我的留名卡</small></span>~ChevronDown~</button>
+     <div class="myReceipt">~CheckCircle2~<span id="senderTip">已送出声光泡泡 ×5</span></div>
+    </div>
+    <p id="senderNote" data-short="自己的泡泡先亮">自己的昵称泡泡先亮，跟着音波弹起</p>
+   </section>
+   <section class="channel channelAudience">
+    <div class="channelCaption"><span>~Eye~普通观众</span><small>未送礼</small></div>
+    <div class="feed">
+     <canvas id="audienceView" width="540" height="960" aria-label="普通观众画面"></canvas>
+     <div class="feedLive"><b>LIVE</b><i></i>Mia</div>
+     <div class="audienceLike">~Heart~<small>128</small></div>
+     <div class="publicNote">~Bubbles~<span id="publicCount">10 人一起送出声光泡泡</span></div>
+    </div>
+    <p id="audienceNote" data-short="合奏音波">昵称分批弹出，一起奏出一圈回声</p>
+   </section>
+  </div>
+  <span class="touchHelp">点画面放大，三屏保持同步</span>
+  <div class="transport">
+   <div class="transportRow">
+    <button id="comparePlay" aria-label="暂停">~Pause~~Play~</button>
+    <button id="compareReplay" title="从头再看" aria-label="从头再看">~RotateCcw~</button>
+    <div class="timeline">
+     <input type="range" step="1" min="0" max="1000" value="0" id="compareRange" aria-label="三屏播放进度">
+     <div class="chapters">
+      <button data-chapter="entry">入场</button><button data-chapter="land">落肩</button>
+      <button data-chapter="echo">回声</button><button data-chapter="signature">留名</button>
+     </div>
+    </div>
+    <span class="elapsed"><b id="compareClock">0.0</b> / <span id="compareTotal">6.0</span> s</span>
+    <button id="compareLoop" aria-label="循环播放" aria-pressed="true" title="循环播放">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 2l3 3-3 3M4 11V9a4 4 0 0 1 4-4h11m-11 17-3-3 3-3m12-3v2a4 4 0 0 1-4 4H5"/></svg>
+    </button>
+    <button id="compareGuests" title="查看送礼记录">~History~<span>送礼记录</span></button>
+   </div>
+  </div>
+ </div>
+</section>

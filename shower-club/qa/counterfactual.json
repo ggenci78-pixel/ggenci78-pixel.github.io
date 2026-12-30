@@ -1,0 +1,444 @@
+{
+  "requested": [
+    1.58,
+    2.05,
+    2.95,
+    4.18
+  ],
+  "flat": false,
+  "full": false,
+  "trials": {
+    "still": {
+      "events": [
+        {
+          "type": "send",
+          "seconds": 0
+        },
+        {
+          "type": "land",
+          "seconds": 1.533
+        },
+        {
+          "type": "flow",
+          "seconds": 1.533
+        },
+        {
+          "type": "timed",
+          "seconds": 2.6
+        },
+        {
+          "type": "done",
+          "seconds": 5.433
+        }
+      ],
+      "frames": 163,
+      "done": true,
+      "signature": "timed",
+      "levels": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "shoulder": {
+      "events": [
+        {
+          "type": "send",
+          "seconds": 0
+        },
+        {
+          "type": "shoulder",
+          "seconds": 1.4
+        },
+        {
+          "type": "land",
+          "seconds": 1.533
+        },
+        {
+          "type": "flow",
+          "seconds": 1.533
+        },
+        {
+          "type": "timed",
+          "seconds": 2.6
+        },
+        {
+          "type": "done",
+          "seconds": 5.433
+        }
+      ],
+      "frames": 163,
+      "done": true,
+      "signature": "timed",
+      "levels": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "tilt": {
+      "events": [
+        {
+          "type": "send",
+          "seconds": 0
+        },
+        {
+          "type": "tilt",
+          "seconds": 1.367
+        },
+        {
+          "type": "land",
+          "seconds": 1.533
+        },
+        {
+          "type": "flow",
+          "seconds": 1.533
+        },
+        {
+          "type": "timed",
+          "seconds": 2.6
+        },
+        {
+          "type": "done",
+          "seconds": 5.433
+        }
+      ],
+      "frames": 163,
+      "done": true,
+      "signature": "timed",
+      "levels": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "voice": {
+      "events": [
+        {
+          "type": "send",
+          "seconds": 0
+        },
+        {
+          "type": "land",
+          "seconds": 1.533
+        },
+        {
+          "type": "flow",
+          "seconds": 1.533
+        },
+        {
+          "type": "sustain",
+          "seconds": 2.6
+        },
+        {
+          "type": "done",
+          "seconds": 5.433
+        }
+      ],
+      "frames": 163,
+      "done": true,
+      "signature": "voice",
+      "levels": [
+        0.651,
+        0.693,
+        0.935,
+        0.874
+      ]
+    },
+    "quiet": {
+      "events": [
+        {
+          "type": "send",
+          "seconds": 0
+        },
+        {
+          "type": "land",
+          "seconds": 1.533
+        },
+        {
+          "type": "flow",
+          "seconds": 1.533
+        },
+        {
+          "type": "timed",
+          "seconds": 2.6
+        },
+        {
+          "type": "done",
+          "seconds": 5.433
+        }
+      ],
+      "frames": 163,
+      "done": true,
+      "signature": "timed",
+      "levels": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "lateMuted": {
+      "events": [
+        {
+          "type": "send",
+          "seconds": 0
+        },
+        {
+          "type": "land",
+          "seconds": 1.533
+        },
+        {
+          "type": "flow",
+          "seconds": 1.533
+        },
+        {
+          "type": "sustain",
+          "seconds": 2.6
+        },
+        {
+          "type": "done",
+          "seconds": 5.433
+        }
+      ],
+      "frames": 163,
+      "done": true,
+      "signature": "voice",
+      "levels": [
+        0.651,
+        0.693,
+        0.935,
+        0
+      ]
+    }
+  },
+  "seconds": [
+    1.567,
+    2.033,
+    2.967,
+    4.167
+  ],
+  "differences": [
+    {
+      "control": "still",
+      "t": 1.567,
+      "crown": {
+        "pixels": 31668,
+        "changed": 15247,
+        "percent": 48.146,
+        "meanAbs": 33.097,
+        "lumaGain": 17.405
+      },
+      "perimeter": {
+        "pixels": 61249,
+        "changed": 23262,
+        "percent": 37.979,
+        "meanAbs": 17.528,
+        "lumaGain": 13.069
+      }
+    },
+    {
+      "control": "still",
+      "t": 2.033,
+      "crown": {
+        "pixels": 31665,
+        "changed": 13637,
+        "percent": 43.066,
+        "meanAbs": 29.459,
+        "lumaGain": 9.784
+      },
+      "perimeter": {
+        "pixels": 63083,
+        "changed": 22032,
+        "percent": 34.925,
+        "meanAbs": 15.143,
+        "lumaGain": 10.313
+      }
+    },
+    {
+      "control": "still",
+      "t": 2.967,
+      "crown": {
+        "pixels": 31660,
+        "changed": 11582,
+        "percent": 36.582,
+        "meanAbs": 20.263,
+        "lumaGain": 16.561
+      },
+      "perimeter": {
+        "pixels": 68305,
+        "changed": 5903,
+        "percent": 8.642,
+        "meanAbs": 4.97,
+        "lumaGain": 3.692
+      }
+    },
+    {
+      "control": "still",
+      "t": 4.167,
+      "crown": {
+        "pixels": 31668,
+        "changed": 420,
+        "percent": 1.326,
+        "meanAbs": 0.441,
+        "lumaGain": 0.087
+      },
+      "perimeter": {
+        "pixels": 73475,
+        "changed": 0,
+        "percent": 0,
+        "meanAbs": 0,
+        "lumaGain": 0
+      }
+    },
+    {
+      "control": "quiet",
+      "t": 1.567,
+      "crown": {
+        "pixels": 31668,
+        "changed": 15247,
+        "percent": 48.146,
+        "meanAbs": 33.097,
+        "lumaGain": 17.405
+      },
+      "perimeter": {
+        "pixels": 61249,
+        "changed": 23262,
+        "percent": 37.979,
+        "meanAbs": 17.528,
+        "lumaGain": 13.069
+      }
+    },
+    {
+      "control": "quiet",
+      "t": 2.033,
+      "crown": {
+        "pixels": 31665,
+        "changed": 13637,
+        "percent": 43.066,
+        "meanAbs": 29.459,
+        "lumaGain": 9.784
+      },
+      "perimeter": {
+        "pixels": 63083,
+        "changed": 22032,
+        "percent": 34.925,
+        "meanAbs": 15.143,
+        "lumaGain": 10.313
+      }
+    },
+    {
+      "control": "quiet",
+      "t": 2.967,
+      "crown": {
+        "pixels": 31660,
+        "changed": 11582,
+        "percent": 36.582,
+        "meanAbs": 20.263,
+        "lumaGain": 16.561
+      },
+      "perimeter": {
+        "pixels": 68305,
+        "changed": 5903,
+        "percent": 8.642,
+        "meanAbs": 4.97,
+        "lumaGain": 3.692
+      }
+    },
+    {
+      "control": "quiet",
+      "t": 4.167,
+      "crown": {
+        "pixels": 31668,
+        "changed": 420,
+        "percent": 1.326,
+        "meanAbs": 0.441,
+        "lumaGain": 0.087
+      },
+      "perimeter": {
+        "pixels": 73475,
+        "changed": 0,
+        "percent": 0,
+        "meanAbs": 0,
+        "lumaGain": 0
+      }
+    },
+    {
+      "control": "lateMuted",
+      "t": 1.567,
+      "crown": {
+        "pixels": 31668,
+        "changed": 0,
+        "percent": 0,
+        "meanAbs": 0,
+        "lumaGain": 0
+      },
+      "perimeter": {
+        "pixels": 62036,
+        "changed": 0,
+        "percent": 0,
+        "meanAbs": 0,
+        "lumaGain": 0
+      }
+    },
+    {
+      "control": "lateMuted",
+      "t": 2.033,
+      "crown": {
+        "pixels": 31665,
+        "changed": 0,
+        "percent": 0,
+        "meanAbs": 0,
+        "lumaGain": 0
+      },
+      "perimeter": {
+        "pixels": 65574,
+        "changed": 0,
+        "percent": 0,
+        "meanAbs": 0,
+        "lumaGain": 0
+      }
+    },
+    {
+      "control": "lateMuted",
+      "t": 2.967,
+      "crown": {
+        "pixels": 31660,
+        "changed": 0,
+        "percent": 0,
+        "meanAbs": 0,
+        "lumaGain": 0
+      },
+      "perimeter": {
+        "pixels": 69173,
+        "changed": 0,
+        "percent": 0,
+        "meanAbs": 0,
+        "lumaGain": 0
+      }
+    },
+    {
+      "control": "lateMuted",
+      "t": 4.167,
+      "crown": {
+        "pixels": 31668,
+        "changed": 0,
+        "percent": 0,
+        "meanAbs": 0,
+        "lumaGain": 0
+      },
+      "perimeter": {
+        "pixels": 73475,
+        "changed": 0,
+        "percent": 0,
+        "meanAbs": 0,
+        "lumaGain": 0
+      }
+    }
+  ],
+  "hardwareRequests": 0,
+  "errors": []
+}

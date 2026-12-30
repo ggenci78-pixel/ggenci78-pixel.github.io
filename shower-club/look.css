@@ -1,0 +1,123 @@
+.switchLook{color:#f5f3eb;background:#ffffff08;border:1px solid #fff4dd38;font-size:13px;gap:7px;height:35px;padding:0 11px}
+.switchLook i{width:14px;height:14px;border-radius:50%;background:linear-gradient(135deg,#efbc8d 48%,#87727d 52%,#93b6ef 54%);box-shadow:0 0 0 1px #ffffff55}
+[data-look="warm"] .switchLook i{background:linear-gradient(145deg,#fff5df,#db9d62)}
+[data-look="mist"] .switchLook i{background:linear-gradient(145deg,#86f1ff,#ad8efa 55%,#ffafd6)}
+[data-look="fusion"] .switchLook i{background:linear-gradient(140deg,#fff5d5,#efb987 41%,#8adff6 52%,#ce9cff 80%,#fec4dc)}
+@media(max-width:960px){#switchLook{width:31px;height:31px;padding:0}#switchLook span{display:none}}
+@media(max-width:760px){#compareLook{font-size:11px;gap:5px;padding:0 7px;height:28px}#compareLook i{width:11px;height:11px}
+ #compareLook span:after{content:""}#compare .compareHead{grid-template-columns:auto 1fr auto;gap:5px}
+ #compare .compareTitle{justify-self:center}
+ #compare .compareHead .brand{width:29px}
+}
+@media(max-width:386px){#compareLook{border:0;padding:0 4px}#compareLook i{display:none}
+ #compare .compareTitle button{padding:5px 6px}
+ #compare .compareHead{padding:0 5px;gap:2px}
+ #compare .compareTitle button small{font-size:10px}
+}
+@media(max-width:350px){#compare .compareHead .brand{display:none}
+ #compare .compareHead{grid-template-columns:1fr auto}
+ #compare .compareTitle button{padding:6px 8px}
+ #switchLook{width:22px}
+}
+@media(min-width:761px) and (max-width:1120px){
+ .mast{column-gap:10px}
+ .mast .options{gap:2px}
+ .mast .options button{padding:0 7px}
+ .mast nav button{min-width:0;padding:0 11px}
+ #switchLook span{display:none}
+}
+@media(min-width:761px) and (max-width:810px){
+ .mast nav button{padding:0 7px}
+ .mast .options{gap:0}
+ .mast .options button{padding:0 6px}
+}
+
+
+/* Keep consent and calibration controls out of the camera image. */
+#camera[aria-pressed=false]{color:var(--ice);background:var(--glass);box-shadow:inset 0 0 0 1px var(--line);font-weight:600}
+#camera[aria-pressed=false] .cameraOn,#camera[aria-pressed=true] .cameraOff,
+#voiceOnly[aria-pressed=false] span:last-of-type,#voiceOnly[aria-pressed=true] span:first-of-type{display:none}
+#previewModes{display:flex;justify-content:center;align-items:center;gap:10px;width:100%;min-height:34px;margin-bottom:9px}
+#previewModes #media{display:flex;align-items:center;flex:none;gap:6px;width:max(100%,290px);max-width:410px}
+#previewModes:has(#media:not([hidden])) #sampleLight,.clean #previewModes{display:none}
+#previewModes #media .info{display:flex;flex-direction:column-reverse;text-align:center;flex:1;gap:4px;line-height:1.15;font-size:12px;margin:0}
+#previewModes #meter{display:none;width:70%;height:3px}
+#microphone[aria-pressed=true]+.info #meter{display:block}
+#previewModes #media button,#previewModes #voiceOnly{height:34px;font-size:13px;gap:6px;color:var(--soft);background:var(--glass);padding:0 10px;border:1px solid var(--line);white-space:nowrap;flex:none;width:auto}
+#previewModes #media #quit,#previewModes #media #calibrate{width:34px;padding:0}
+#previewModes #media #calibrate span{display:none}
+#previewModes #media #microphone,#previewModes #voiceOnly{min-width:104px;color:var(--ice);background:var(--selected,#b7bcff2d);font-weight:600}
+#previewModes #media #microphone[aria-pressed=false] span:after{content:'试唱'}
+#previewModes #media button:hover,#previewModes #voiceOnly:hover,#camera[aria-pressed=false]:hover{border-color:var(--ice);filter:brightness(1.14)}
+#previewModes #media #microphone[aria-pressed=true],#previewModes #media #calibrate[aria-pressed=true],#previewModes #voiceOnly[aria-pressed=true]{background:var(--aura);color:var(--ink,#191937)}
+@media(min-width:1220px) and (min-height:842px){
+ #previewModes #media #calibrate span{display:inline}
+ #previewModes #media #calibrate{width:auto;padding-inline:10px}
+}
+#sampleLight,.tuning [role=group]{display:flex;padding:2px;gap:1px;border-radius:18px;border:1px solid var(--line);background:#0002}
+#sampleLight button,.tuning button{font-size:13px;line-height:1;height:28px;min-width:54px;padding:0 10px;color:var(--soft);background:none}
+#sampleLight button[aria-pressed=true],.tuning button[aria-pressed=true]{background:var(--selected,#b7bcff2d);color:var(--ice);box-shadow:inset 0 0 0 1px #ffffff10;font-weight:600}
+.tuning h4{margin:14px 0 7px;font-size:13px;font-weight:500;color:var(--soft)}
+.tuning button{flex:1;min-width:0;padding:0}
+.tuning button:hover,#sampleLight button:hover{color:var(--paper,white)}
+.tuning p{margin-top:12px}
+
+body:not(.clean) #stage{justify-self:center;max-width:max(220px,calc((100svh - var(--top) - 132px) * .5625))}
+@media(min-width:761px) and (max-width:960px){
+ body:not(.clean) #stage{max-width:max(220px,calc((100svh - var(--top) - 184px) * .5625))}
+}
+@media(max-width:760px){
+ body:not(.clean){--room:min(100vw - 24px,calc((100svh - 313px - env(safe-area-inset-bottom)) * .5625),425px)}
+ #previewModes{margin-bottom:7px}
+ #previewModes #media{width:min(100vw - 24px,375px)}
+}
+@media(max-width:760px) and (max-height:716px){
+ #previewModes{margin-bottom:5px}
+ body:not(.clean){--room:calc((100svh - 312px - env(safe-area-inset-bottom)) * .5625)}
+ body:not(.clean) #stage .controls,body:not(.clean) #stage #brush{width:258px;position:relative;left:50%;margin:0;transform:translateX(-50%)}
+ #monitor #source{font-size:11px;line-height:1.4;padding:5px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #tip{text-wrap:balance}
+}
+@media(max-width:760px) and (max-height:600px){
+ body:not(.clean){--room:max(160px,calc((100svh - 270px - env(safe-area-inset-bottom)) * .5625))}
+}
+
+/* Private receipts stay in the sender UI, outside the recorded stage. */
+.cardBadge{position:absolute;bottom:4%;left:5%;z-index:4;display:flex;align-items:center;text-align:left;gap:10px;padding:7px 11px 7px 8px;border-radius:17px;max-width:90%;border:1px solid #fff6;box-shadow:0 4px 25px #0d133426;background:linear-gradient(115deg,#28283ecf,#2f2b47d9);-webkit-backdrop-filter:blur(17px);backdrop-filter:blur(17px);color:white}
+.cardBadge:hover{border-color:#fff9;background-color:#514b70}
+.cardBadge span{display:grid;gap:3px;line-height:1.17}.cardBadge b{font-size:13px;color:#fff8f4;max-width:37vw;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+.cardBadge small{font-weight:500;color:#e4e6ff;font-size:11px;letter-spacing:.3px}
+.cardBadge svg{width:14px;transform:rotate(-90deg);color:#e6e4ff}
+.mistThumb{display:grid;place-items:center;position:relative;width:33px;height:43px;border-radius:5px;background:radial-gradient(ellipse at 10% 25%,#c0ffff,transparent 52%),radial-gradient(ellipse at 93% 78%,#ffcceb,transparent 60%),linear-gradient(135deg,#b4cdff,#fafaff 53%,#92bdf6);color:#34456c;font:italic bold 11px 'Songti SC',Georgia,serif;box-shadow:inset 0 0 0 1px #fff6,0 2px 5px #06091d42;transform:rotate(-7deg)}
+.mistThumb:after,.mistThumb:before{content:"";position:absolute;width:6px;height:6px;top:4px;left:5px;border-radius:100%;border:1px solid #fffc;border-right-color:#8ab0ff}
+.mistThumb:after{top:auto;left:auto;right:4px;bottom:4px;width:8px;height:8px}
+#trioCard:not([hidden])+.myReceipt,body.clean #ownCard,.inking #ownCard,#ownCard:not([hidden])~.room #comments{display:none}
+#ownCard{bottom:12%;left:4%;transform-origin:left bottom}
+#cardDialog{width:min(405px,94vw,calc((100svh - 150px)*.75 + 42px));max-height:95svh;padding:18px 20px;border:1px solid #e8efff42;border-radius:25px;background:linear-gradient(150deg,#292941,#171829);color:#fff}
+#cardDialog::backdrop{background:#080918aa;backdrop-filter:blur(11px)}
+#cardDialog h3{font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#cardCanvas{width:100%;height:auto;display:block;aspect-ratio:3/4;border-radius:16px;margin-top:12px}
+#cardNote{color:#ced0e7;font-size:12px;text-align:center;line-height:1.6;margin:11px auto}
+#saveCard{width:100%;background:linear-gradient(116deg,#adf4fe,#dbd9ff 60%,#f6c4e8);color:#161d41;display:flex;justify-content:center;align-items:center;gap:8px;border-radius:30px;height:43px;margin:0}
+#saveCard svg{width:17px}.cardLink{font-size:12px;border:1px solid #d1d3ff66;padding:4px 9px;white-space:nowrap;color:#c6eeff}
+#compare[data-phase="signature"] .feedLive,#compare[data-phase="signature"] .hostMeter{opacity:0}
+#dew{display:flex;flex:1;min-width:0;min-height:46px;border-radius:15px;font-weight:600;color:#eedcfb;background:#ddbcff16;border:1px solid #dfc4fb55}
+.groupActions #dew,.groupActions #relay,.groupActions #ten{font-size:13px;padding:0 3px;gap:2px}
+.groupActions .faces{display:none}
+@media(max-width:1050px){.compareTitle button small{display:none}.compareTitle button{padding:7px 10px}.compareHead{padding:0 2vw}.cardBadge{padding:6px 8px;gap:6px;border-radius:13px}.cardBadge small{font-size:10px}}
+@media(max-width:760px){
+ #compare .compareTitle button{font-size:11px;padding:6px 8px}.compareTools #compareLook{display:none}
+ #compare .compareHead{gap:3px;padding:0 6px}.compareHead .brand{display:none}#compare .compareHead{grid-template-columns:1fr auto}
+ .compareHead .compareTitle{justify-self:start}
+ #giftDesk .groupActions #ten,#giftDesk .groupActions #dew,#giftDesk .groupActions #relay:not([data-state=running]),#giftDesk:not(:has([data-state=running])) #send{grid-column:1/4;grid-row:2;font-size:12px;justify-self:start;min-height:39px;height:39px;margin:0;gap:0;padding:0}
+ #giftDesk .groupActions #ten{width:21%}#giftDesk .groupActions #dew{width:21%;margin-left:22%}
+ #giftDesk .groupActions #relay:not([data-state=running]){width:21%;margin-left:44%}
+ #giftDesk:not(:has([data-state=running])) #send{width:34%;margin-left:66%;gap:4px}
+ #ownCard{bottom:max(14%,62px);transform:scale(.92)}
+}
+@media(max-width:850px) and (orientation:portrait){
+ .channel[data-priority=false] #trioCard{font-size:10px;padding:4px 6px;border-radius:7px}
+ .channel[data-priority=false] #trioCard b{font-size:10px}.channel[data-priority=false] #trioCard small,.channel[data-priority=false] #trioCard i{display:none}
+ .channel[data-priority=false] #trioCard svg{width:10px}
+}
+@media(max-width:380px){#compare .compareTitle button{font-size:10px;padding:6px 5px}}

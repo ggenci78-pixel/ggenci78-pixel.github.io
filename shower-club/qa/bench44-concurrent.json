@@ -1,0 +1,38 @@
+{
+  "processor": "Apple M5",
+  "arch": "arm64",
+  "system": "Darwin 25.5.0",
+  "browser": "Chrome 159.0.8154.113 headless",
+  "input": "540x960, 24 fps canvas capture of fixed daylight.webp, periodic synthetic microphone amplitude, real local Pose Lite worker, looping x10",
+  "excludes": "Physical camera, microphone, display latency and human motion accuracy",
+  "result": {
+    "seconds": 60.03,
+    "frames": 1766,
+    "fps": 29.4,
+    "p95": 33.4,
+    "poseToPaintP95Ms": 234.7,
+    "poseFrames": 400,
+    "inferenceP95": 255.4,
+    "inferences": 467,
+    "weakRatio": 0.157,
+    "events": {
+      "land": 11,
+      "flow": 11,
+      "pause": 5,
+      "done": 10,
+      "send": 10,
+      "sustain": 6
+    },
+    "leanFrames": 93,
+    "stalls": 4,
+    "mode": "camera",
+    "tracker": "pose",
+    "format": "v44",
+    "renderSize": [
+      720,
+      1280
+    ],
+    "adaptive": false
+  },
+  "errors": []
+}
