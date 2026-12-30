@@ -25,8 +25,8 @@ try{
      }
    })});
  });
- await p.goto('http://127.0.0.1:5209/?glow=1&auto=1&practice=1');
- await p.waitForSelector('#daySample:enabled');
+ await p.goto('http://127.0.0.1:5210/?glow=1&auto=1&practice=1');
+ await p.waitForSelector('#demo:enabled');
  await p.evaluate(async data=>{
    const im=new Image();im.src='data:image/webp;base64,'+data;await im.decode();
    const q=window.synth,c=q.cam=document.createElement('canvas');c.width=540;c.height=960;

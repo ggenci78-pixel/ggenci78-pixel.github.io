@@ -12,7 +12,7 @@ await p.addInitScript(()=>{
 });
 const shots=process.env.FULL?Array.from({length:(process.env.TIER==="5"?131:162)},(_,i)=>i):[42,55,66,73,79,87,93,101,112,120,127];
 for(const scene of process.argv.slice(2)){
- const base=process.env.URL||'http://127.0.0.1:5209/';
+ const base=process.env.URL||'http://127.0.0.1:5210/';
  const q=scene==='warm'?'':scene==='dark'?'&light=original':scene==='close'?'&light=day&close=1':'&light=day';
  await p.goto(base+'?glow=1&auto=1&practice=1&show='+(process.env.SHOW||'voice')+q+'&v=49&tier='+(process.env.TIER||'10'));
  await p.waitForFunction(()=>!document.querySelector('#daySample').disabled,null,{polling:40});

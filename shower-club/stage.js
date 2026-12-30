@@ -133,6 +133,8 @@ function refreshRelay(){
  $('relay').disabled=!ready||working()||loading();
  title('relay',label);set('relayText',label);
  set('relayTime',live?relay.next+' / '+relay.accounts.length:'3 人 · 7 s');
+ $('multi').hidden=live;$('relay').hidden=!live;
+ $('multi').disabled=$('stagger').disabled=$('relay').disabled;
  $('dew').hidden=live;$('dew').disabled=$('relay').disabled;
  $('ten').hidden=live;$('ten').disabled=$('relay').disabled;
  $('roster').hidden=!live||many;$('tiers').hidden=live;
@@ -180,6 +182,14 @@ function beginRelay(burst=false,ten=false,view='id:'+crowd.at(-1).id,amount=5){
  if(ten)game.viewAs(view);
  sync()
 }
+$('multi').onclick=()=>$('scenarios').showModal();
+$('stagger').onclick=()=>beginRelay();
+$('scenarios').addEventListener('click',e=>{
+ if(e.target.closest('.scene')){
+   $('scenarios').close();
+   if(isRelay())$('send').focus({preventScroll:true})
+ }
+});
 $('ten').onclick=()=>beginRelay(true,true);
 $('dew').onclick=()=>beginRelay(true,true,'id:'+crowd.at(-1).id,10);
 $('relay').onclick=()=>{
@@ -196,7 +206,7 @@ const working=()=>media.busy;
 const loading=()=>real()&&media.trackerMode==='loading';
 const shortName=s=>labelParts(s||'').length>9?labelParts(s).slice(0,8).join('')+'…':s;
 const tags={1:'落肩水花',3:'声波回响',5:'环绕回声',10:'雾镜留名'};
-const hints={1:'泡泡落上肩头，溅起一圈水花',3:'泡泡弹起，声波沿两肩回响',5:'回声绕着发梢散开，再连送 5 颗可签名',10:'十连送，立即获得留名卡，雾镜自动签名'};
+const hints={1:'昵称泡泡落上肩头，溅起水花',3:'泡泡弹起，回声沿两肩传开',5:'水波随歌声起伏，送满 10 颗可留名',10:'雾镜写下昵称，同时获得个人留名卡'};
 const tierMessage=()=>hints[selected];
 const label=v=>({dedicate:'雾镜留名',send:'送出',join:'加入',land:'抵达肩头',tilt:'歪头',shoulder:'抬肩',flow:'自动弹起',timed:'自然收尾',motion:'动作',pause:'停顿',dip:'收声',sustain:'长音',tap:'点击',demo:'演示','demo-release':'预设声音',fall:'落肩',prism:'彩虹',combo:'连送',done:'退场',voice:'声音',manual:'手写'})[v]||v;
 function comment(who,words){
@@ -214,11 +224,29 @@ function pickTier(n){
  if(ready)sync()
 }
 for(const button of levelButtons)button.onclick=()=>pickTier(+button.dataset.n);
+// These are UI acknowledgements only. Never drive an effect from a hint.
+// Rehearsal poses and the automatic spring cannot light the live guide.
+function guideState(){
+ const camera=media.mode==='camera', realMic=media.mic&&!paused;
+ const inputReady=camera&&!paused&&media.quality>=.22&&!working();
+ const response=game.q?.response;
+ const canReact=inputReady&&game.active&&!game.demo&&!game.practice&&!poster;
+ for(const [kind,id] of [['shoulder','guideLift'],['tilt','guideTilt']]){
+    const event=canReact&&response?.[kind];
+    $(id).classList.toggle('noticed',!!event&&game.elapsed-event.at<1.18)
+ }
+ const heard=realMic&&game.active&&game.audioAvailable&&response?.heard&&
+   response.level>.095&&!game.demo&&!game.rehearsal&&!!game.q.impact&&!game.mist;
+ $('guideVoice').classList.toggle('noticed',!!heard);
+ writeText($('guideVoice').querySelector('span'),media.mic?'水波跟随歌声起伏':'开麦后，水波跟着歌声走');
+ set('guideTitle',working()?'正在打开画面':camera?'让发顶和双肩入镜':real()?'视频互动':realMic?'开麦试唱中':'开摄像头试试');
+}
 function sync(){
  const film=real(),editing=manual||st.lines.length>0,running=!poster&&(game.active||entry==='between'),glow=glowPoster();
  const playing=glow?!glowPaused:!paused&&(pending||running||film||manual||isRelay());
  const pendingGift=pending&&!preview,queue=game.queue.length;
  $('warmSample').disabled=$('daySample').disabled=film||working()||!ready;
+ $('demo').disabled=!ready;
  $('onePearl').disabled=$('twoPearls').disabled=!warmRoom||!iridescentGlass||(game.active&&game.ensemble);
  $('trio').hidden=film||media.mic||working();
  $('media').hidden=!film&&!working();$('trailer').hidden=film||working();$('quit').hidden=!film&&!working();
@@ -240,6 +268,7 @@ function sync(){
  const liveSource=(media.mode==='camera'?'镜头':'视频')+' · '+soundSource;
  set('source',working()?'准备中':film?liveSource:preview||game.demo&&!poster&&game.active?'自动演示':media.mic?'样片 · 已开麦':game.active&&!poster&&game.rehearsal==='voice'?'样片 · 模拟音量':'样片互动');
  if(media.mic)$('voiceOnly').style.setProperty('--level',Math.round(100*level)+'%');
+ guideState();
  set('hostName',film?'我':'Mia');document.body.classList.toggle('film',film);
  $('play').classList.toggle('playing',!!playing);
  title('play',glow?(glowPaused?'继续水光预览':'暂停水光预览'):playing?'暂停':!poster&&(running||pending||film||manual)?'继续':'播放完整演示');
@@ -294,6 +323,7 @@ function sync(){
  $('send').disabled=!ready||working();
  set('status',film?(loading()?'正在识别头肩':media.trackerMode==='pose'?'本机处理':'轻量跟随')+' · '+(media.mic?'已开麦':media.hasAudio?'视频原声':'开麦试唱'):media.mic?'开麦中 · 只读取音量变化':isRelay()?relay.ten?'每个人都能看到自己的昵称泡泡':'模拟送礼 · 每个人的泡泡都会立即出现':'模拟观众 Luna · 送礼不产生实际费用');
  $('record').disabled=!canRecord||working();pressed('record',!!rec);title('record',rec?'结束录制':canRecord?'录制画面':'当前浏览器不支持录制');
+ $('endTake').hidden=!rec;writeText($('record').querySelector('span'),rec?'结束录制':'录制画面');
  $('recTimer').hidden=!rec;$('overlay').hidden=!rec||!document.body.classList.contains('clean');
  if(rec)set('recTimer','● '+Math.floor(clock()-rec.start)+' s');
  const active=game.q;
@@ -470,7 +500,13 @@ function action(){
 $('action').onclick=()=>{action();sync()};
 $('write').onclick=()=>{editInk();sync()};
 function editInk(){
- if(!game.mist||!game.active||poster){reset();game.offer(10,sender(),{rare:false,practice:!real()});game.q.caughtAt=2.1;game.q.at=4;game.phase='finish';game.hits=[]}
+ if(!game.mist||!game.active||poster){
+   reset();game.offer(10,sender(),{rare:false,practice:!real()});
+   // A direct visit to handwriting skips the drop. Use the same release
+   // initialization as a timed gift so replay has both animation clocks.
+   game.clock=2.1;game.catch('flow');
+   game.clock=4;game.endPhrase('timed');game.hits=[]
+ }
  game.seekMist(3.55);game.rareT=7.5;
  poster=false;manual=true;st.manual=true;st.lines=[];st.board=null;stopInk=0;freeze(true)
 }
@@ -523,7 +559,11 @@ function updateAudio(){audioOn=sounds.enabled;title('sound',audioOn?'关闭音�
 $('sound').onclick=async()=>{if(sounds.enabled)sounds.stop();else if(media.mic)blink('请先关麦，避免音效触发回礼');else if(await sounds.enable())sounds.play('send');updateAudio()};
 function wide(){const on=document.body.classList.toggle('clean');title('wide',on?'退出清屏':'清屏');sync()}
 $('wide').onclick=wide;
-$('tools').onclick=()=>{$('lab').showModal();sync()};
+$('tools').onclick=()=>{$('lab').showModal();$('lab').scrollTop=0;sync()};
+$('endTake').onclick=()=>{finishRecord();sync()};
+for(const key of ['record','write','save']){
+ $(key).addEventListener('click',()=>$('lab').close(),true)
+}
 $('how').onclick=()=>$('help').showModal();
 document.querySelectorAll('[data-dismiss]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 $('history').onclick=()=>{
@@ -674,7 +714,7 @@ function stats(){return {s:0,ms:[],weak:0,tracked:0,events:{},inference:[],paint
 let windowStats=stats(),low=0,lastSample=-1;
 function finishSample(){
  if(!sample)return;
- reading={...summary(sample),mode:sample.mode,tracker:media.trackerMode,format:'v49',renderSize:[screen.width,screen.height],adaptive:game.lean};
+ reading={...summary(sample),mode:sample.mode,tracker:media.trackerMode,format:'v50',renderSize:[screen.width,screen.height],adaptive:game.lean};
  sample=null;$('report').disabled=false;
  set('testNote',reading.seconds+' 秒 · '+reading.fps+' fps · P95 '+reading.p95+' ms'+(reading.weakRatio==null?' · 静态样片':' · 弱跟随 '+Math.round(reading.weakRatio*100)+'%'));
  blink('测试完成，可在设置里保存数据')
@@ -919,10 +959,11 @@ function flipLook(key=roomStyles[(roomIndex+1)%roomStyles.length].key){
    refresh=true;sync()
  }
 }
-$('switchLook').onclick=$('compareLook').onclick=()=>flipLook();
+$('switchLook').onclick=()=>{$('lab').close();flipLook()};
+$('compareLook').onclick=()=>flipLook();
 function chooseSample(day){
  if(!ready||working()||real()||comparing||warmRoom&&day===!!daylightPose)return;
- roomLight=day?'day':originalRoom?'original':null;
+ $('lab').close();roomLight=day?'day':originalRoom?'original':null;
  flipLook(warmRoom?roomStyles[roomIndex].key:'fusion')
 }
 $('warmSample').onclick=()=>chooseSample(false);

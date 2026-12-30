@@ -41,8 +41,8 @@ const {chromium}=require('playwright'),fs=require('node:fs'),assert=require('nod
      })})
    });
    await p.route('**/vision/pose.worker.js*',async r=>{await new Promise(d=>setTimeout(d,16500));await r.continue()});
-   await p.goto('http://127.0.0.1:5209/?glow=1&auto=1&practice=1&show=voice');
-   await p.waitForSelector('#daySample:enabled');
+   await p.goto('http://127.0.0.1:5210/?glow=1&auto=1&practice=1&show=voice');
+   await p.waitForSelector('#demo:enabled');
    await p.evaluate(async image=>{
      const img=new Image();img.src='data:image/webp;base64,'+image;await img.decode();
      const cam=testInputs.cam=document.createElement('canvas');cam.width=540;cam.height=960;

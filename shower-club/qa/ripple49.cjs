@@ -1,9 +1,9 @@
 'use strict';
-// Start with PORT=5209 node start.cjs, then node qa/ripple49.cjs.
+// Start with PORT=5210 node start.cjs, then node qa/ripple49.cjs.
 // Only local fixtures and synthetic signal levels. No camera or audio device.
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
-const origin='http://127.0.0.1:5209';
+const origin='http://127.0.0.1:5210';
 async function measure(){
   await document.fonts.ready;
   const fps=30,W=405,H=720,offset=37.5;
@@ -146,7 +146,7 @@ async function measure(){
     });
     const close=process.argv.includes('--close');
     await page.goto(origin+'/?glow=1'+(close?'&light=day&close=1':''));
-    await page.waitForSelector('#daySample:enabled');
+    await page.waitForSelector('#demo:enabled');
     if(close)assert(await page.evaluate(()=>photoPose().rx>140&&photoPose().exposure?.length===1536));
     await page.waitForFunction(()=>!document.querySelector('#send').disabled,null,{polling:60});
     const result=await page.evaluate(measure);

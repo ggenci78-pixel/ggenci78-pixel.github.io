@@ -1,5 +1,5 @@
 'use strict';
-// From this project folder run node qa/move49.cjs 5208 5209 (local servers).
+// From this project folder run node qa/move49.cjs 5208 5210 (local servers).
 // A camera pan, not a head turn. The synthetic portrait moves as one rigid
 // body. A small greyscale marker at the lower corner encodes the displayed
 // video displacement to avoid counting captureStream delay as tracking lag.
@@ -20,7 +20,7 @@ async function trial(browser,port){
  });
  const page=await p.goto('http://127.0.0.1:'+port+'/?glow=1&auto=1&practice=1&show=voice&tier=5');
  const html=digest(await page.body()),motionSource=digest(await (await p.request.get('http://127.0.0.1:'+port+'/vision/motion.mjs')).body());
- await p.waitForSelector('#daySample:enabled');
+ await p.waitForSelector('#demo:enabled');
  await p.evaluate(async image=>{
    const test=window.panTest;
    const img=new Image();img.src='data:image/webp;base64,'+image;await img.decode();
@@ -94,7 +94,7 @@ async function trial(browser,port){
 (async()=>{
  const b=await chromium.launch({headless:true,executablePath:process.env.CHROME_PATH||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',args:['--mute-audio']});
  try{
-   const ports=process.argv.slice(2).map(Number);if(!ports.length)ports.push(5209);
+   const ports=process.argv.slice(2).map(Number);if(!ports.length)ports.push(5210);
    for(const port of ports){
      assert(Number.isInteger(port)&&port>1024&&port<65536);
      const data=await trial(b,port);

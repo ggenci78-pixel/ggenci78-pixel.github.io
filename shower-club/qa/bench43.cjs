@@ -8,7 +8,7 @@ const os=require('node:os');
  try{
    const p=await b.newPage({viewport:{width:1440,height:900},permissions:[]}),errors=[];
    p.on('pageerror',e=>errors.push(e.message));
-   await p.route(/^https?:/,r=>new URL(r.request().url()).origin==='http://127.0.0.1:5209'?r.continue():r.abort());
+   await p.route(/^https?:/,r=>new URL(r.request().url()).origin==='http://127.0.0.1:5210'?r.continue():r.abort());
    await p.addInitScript(()=>{
      const sources=window.testInputs={tracks:[],runs:0};
      Object.defineProperty(navigator,'mediaDevices',{value:Object.freeze({
@@ -33,8 +33,8 @@ const os=require('node:os');
        }
      })})
    });
-   await p.goto('http://127.0.0.1:5209/?glow=1&auto=1&practice=1&show=voice');
-   await p.waitForSelector('#daySample:enabled');
+   await p.goto('http://127.0.0.1:5210/?glow=1&auto=1&practice=1&show=voice');
+   await p.waitForSelector('#demo:enabled');
    await p.evaluate(async image=>{
      const img=new Image();img.src='data:image/webp;base64,'+image;await img.decode();
      const cam=testInputs.cam=document.createElement('canvas');cam.width=540;cam.height=960;

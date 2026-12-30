@@ -6,7 +6,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  p.setDefaultTimeout(14500);
  p.on('pageerror',e=>{console.log(e.message); errors.push(e.message)});
  await p.addInitScript(()=>{Object.defineProperty(navigator,'mediaDevices',{value:{getUserMedia(){throw Error('hardware disabled')}}})});
- const base=process.env.URL||'http://127.0.0.1:5209/';
+ const base=process.env.URL||'http://127.0.0.1:5210/';
  const click=id=>p.locator('#'+id).click(),txt=id=>p.locator('#'+id).textContent();
  const checkCard=async(group=false)=>{
    const heart=await p.locator('#heart').boundingBox(),badge=await p.locator('#ownCard').boundingBox();
@@ -34,10 +34,10 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  assert(await p.locator('#trioCard').isHidden());assert.equal(await txt('hostTotal'),'50');
  await click('sceneSolo');await seek(800);await click('trioCard');await click('closeCard');
  await click('compareExit');await shot('narrowSolo44');
- await click('dew');await p.waitForSelector('#ownCard:visible');await checkCard(true);await shot('narrowGroup44');await click('ownCard');await click('closeCard');await click('relay');
+ await click('multi');await click('dew');await p.waitForSelector('#ownCard:visible');await checkCard(true);await shot('narrowGroup44');await click('ownCard');await click('closeCard');await click('relay');
  await p.setViewportSize({width:1440,height:900});
  await goto('glow=1&auto=1&practice=1&show=voice');
- await p.waitForSelector('#daySample:enabled');await p.waitForTimeout(1700);
+ await p.waitForSelector('#demo:enabled');await p.waitForTimeout(1700);
  await shot('voice44');assert(await p.locator('#ownCard').isHidden());
  await p.click('[data-n="5"]');await click('send');assert(await p.locator('#ownCard').isHidden());
  await click('send');await p.waitForSelector('#ownCard:visible');await checkCard();await testMobile();await checkCard();await p.setViewportSize({width:1440,height:900});await click('ownCard');assert((await txt('cardTitle')).includes('Luna'));await click('closeCard');

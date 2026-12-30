@@ -84,7 +84,7 @@ const chrome='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
  let signatureAction;
  const automatic=async(index,release='timed',mirror=false)=>{
   const run=await reportAt(index),events=run.events;
-  assert.deepEqual(events.filter(k=>['send','land','flow','timed','fall','tap','done'].includes(k)),
+  assert.deepEqual(events.filter(k=>['send','land','flow','timed','sustain','dip','pause','fall','tap','done'].includes(k)),
    ['send','land','flow',release,'done'],JSON.stringify(events));
   assert.equal(run.mist,mirror,JSON.stringify(run));
   assert.equal(run.badgeShown,false,'A single effect should never queue a gift');
@@ -97,12 +97,12 @@ const chrome='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
  };
  const signature=async(name,photo)=>{
   await fog(true);
-  // Read the first displayed name, rather than waiting through a wrong
-  // signature until the expected guest eventually appears.
-  await until(names=>document.body.classList.contains('fog')&&
-   names.some(who=>document.querySelector('#tip').textContent.includes(who)),guests);
-  const tip=await page.locator('#tip').textContent();
-  assert.deepEqual(guests.filter(who=>tip.includes(who)),[name],tip);
+  // The first visible personal receipt identifies the signer, even if
+  // the status line shows the public mirror headcount.
+  const badge=page.locator('#ownCard');
+  assert(await badge.isVisible());
+  assert.equal(await page.locator('#ownName').textContent(),name+' · ×10');
+  assert.equal(await badge.getAttribute('aria-label'),'查看'+name+'的留名卡');
   if(shots){await page.waitForTimeout(1550);await shot(photo)}
  };
  const save=async id=>{
@@ -113,7 +113,9 @@ const chrome='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
   return n
  };
  await page.addInitScript(()=>{Object.defineProperty(navigator,'mediaDevices',{value:{getUserMedia:async()=>{throw new DOMException('Test denial','NotAllowedError')}}})});
- await page.goto(url);await ready();
+ // Exercise silent auto-release explicitly. The warm sample now supplies
+ // simulated voice on a manual send unless show=still is selected.
+ await page.goto(url+'?show=still');await ready();
  assert.equal(await page.locator('#sender,#rename,#alias').count(),0,'No manual signature controls');
  for(const [width,height] of [[1440,900],[1280,720],[1024,768],[768,900],[430,932],[390,844],[375,812],[360,640],[320,568]]){
   await page.setViewportSize({width,height});await page.waitForTimeout(200);
@@ -169,7 +171,7 @@ const chrome='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
  // join and use only the player controls while the automatic sequence runs.
  await relayIs('idle');
  const relayIndex=await nextRound();
- await click('relay');await relayIs('running');await activeGuests(1);
+ await click('multi');await click('stagger');await relayIs('running');await activeGuests(1);
  await activeGuests(2);
  await click('play');await playing(false);await page.waitForTimeout(400);
  await relayIs('running');await activeGuests(2);await click('play');
@@ -196,13 +198,13 @@ const chrome='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
  await shot('relay-history');
  await page.locator('#orders .x').click();
  checks.push('Staggered ×5 gifts pause and resume with three named receipts and no mirror');
- await click('relay');await relayIs('running');await activeGuests(1);await activeGuests(2);
+ await click('multi');await click('stagger');await relayIs('running');await activeGuests(1);await activeGuests(2);
  await click('relay');await relayIs('idle');await fog(false);
  assert(await page.locator('#pendingCount').isHidden());
  assert(await page.locator('#roster').isHidden());
  assert(await page.locator('#send').isEnabled());
  checks.push('Relay replays from one guest and stops without a lingering effect');
- await click('write');
+ await click('tools');await click('write');
  const box=await page.locator('#screen').boundingBox();
  await page.mouse.move(box.x+32,box.y+46);await page.mouse.down();await page.mouse.move(box.x+130,box.y+130,{steps:12});await page.mouse.up();
  const imageBytes=await save('saveInk');await click('replay');await playing(true);await playing(false);await click('undo');await click('exitInk');
@@ -218,7 +220,7 @@ const chrome='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
  checks.push('Last signature PNG '+await save('action')+' bytes');await click('again');
  checks.push('Focus, escape, delayed send/cancel, test replay, pause, resume and prism');
  if(await page.locator('#record').isEnabled()){
-  await click('record');await click('send');await page.waitForTimeout(1300);await click('record');
+  await click('tools');await click('record');await click('send');await page.waitForTimeout(1300);await click('endTake');
   await page.locator('#take').waitFor();const videoBytes=await save('take');
   checks.push('Canvas video exported '+videoBytes+' bytes')
  }
@@ -283,11 +285,14 @@ const chrome='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
  }
  await shot('ten-history');await page.locator('#orders .x').click();
  await click('play');await selectedViewer(9);await click('relay');await relayIs('idle');
- await click('ten');await selectedViewer(9);await click('relay');await relayIs('idle');
+ await click('multi');await click('ten');await selectedViewer(9);await click('relay');await relayIs('idle');
  await fog(false);assert(await page.locator('#pendingCount').isHidden());
  checks.push('Ten concurrent ×5 gifts, first-frame receipts, pause, perspective switch, no mist, ten records, replay and stop');
- await page.goto(pathToFileURL(path.resolve('dist/index.html')).href);await ready();await click('send');await signature('Luna','signature-file');
- await automatic(0,'timed',true);
+ await page.goto(pathToFileURL(path.resolve('dist/index.html')).href);await ready();
+ assert.equal(await page.locator('#tiers [aria-pressed="true"]').getAttribute('data-n'),'5');
+ await page.waitForFunction(()=>document.getElementById('source').textContent.includes('模拟音量'));
+ await pick(10);const fileIndex=await nextRound();await click('send');await signature('Luna','signature-file');
+ await automatic(fileIndex,'sustain',true);
  checks.push('Standalone file opens and reaches the mirror from a single send');
  assert.deepEqual(errors,[]);
  console.log(JSON.stringify({pass:true,browser:browser.version(),checks,errors},null,2))
