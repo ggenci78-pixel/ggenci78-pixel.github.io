@@ -14,8 +14,8 @@ const responses=(()=>{
    if(!q.shoulderReady[i]||d[i+3]==null)return 0;
    const y=i?p.sy:p.ly,rx=max(30,p.rx);
    // Moving the entire head and torso up together isn't a bigger shrug.
-   const relative=(p.cy-y)/rx-d[i],vertical=(d[i+3]-y)/rx;
-   return clamp((min(vertical,relative)-.027)/.16)
+   const vertical=(d[i+3]-y)/rx,relative=vertical-(d[5]-p.cy)/rx;
+   return clamp((min(vertical,relative)-.014)/.173)**.73
  }
  function register(g,p,r,kind){
    const q=g.q;
@@ -23,6 +23,13 @@ const responses=(()=>{
    const hit=new Side(p,dir).at(.62);
    const e={at:g.elapsed,dir,power:clamp(amount(q,p,kind,dir),.22,1),kind,id:q.candidate,
      hit:{x:hit.x,y:hit.y,angle:Math.atan(new Side(p,dir).slope(.62))*dir,side:dir}};
+   if(kind==='shoulder'){
+     const until=(LAND_AT-g.clock)/g.speed;
+     e.contactDelay=until>0&&until<.245?until:0;
+     const labels=r.labels;
+     e.uncovered=g.mist||q.sent&&g.elapsed-q.releasedSec>.48||
+       (labels&&labels.every(b=>b.side!==dir||b.a<.15))
+   }
    // A direct side change starts at the new side's neutral position. Never
    // transfer an old hold (or its velocity) to a different shoulder.
    if(r[kind]?.dir!==dir)r[kind==='tilt'?'lean':'raised']=0;
@@ -107,8 +114,12 @@ const responses=(()=>{
      return {lean:clamp(.95*r.lean+flick),hop:0}
    }
    const near=e.dir===side;
-   const spring=e.power*envelope(t-(near?0:.107),.098,.132,.29);
-   return {lean:0,hop:near?clamp(.78*r.raised+.39*spring):.25*spring}
+   // A short, perceptible kick even for a soft lift. When the large
+   // bubble is just about to touch the sleeve, keep that impulse for
+   // the compression/release rather than losing it at contact.
+   const u=near&&side===g.q.leadSide?t-(e.contactDelay||0):t;
+   const spring=envelope(u-(near?0:.11),.112,.143,.40);
+   return {lean:0,hop:near?clamp(.78*r.raised+(.43+.08*e.power)*spring):.075*e.power*envelope(t-.093,.092,.113,.275)}
  }
  function flight(g,p,b){
    const q=g.q,r=q.response;

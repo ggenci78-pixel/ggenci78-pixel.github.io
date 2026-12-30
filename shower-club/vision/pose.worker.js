@@ -30,7 +30,7 @@ self.onmessage=({data:{bitmap,id,stamp}})=>{
       const points=result.landmarks[0]?.slice(0,13).map(({x,y,visibility})=>[x,y,visibility])??[];
       const moving=gate.read(pixels,points,stamp);
       const roof=upperEdge(result.segmentationMasks?.[0],points);
-      self.postMessage({type:'pose',id,points,moving,roof,unchanged:gate.unchanged,ms:performance.now()-start},roof?[roof.buffer]:[])
+      self.postMessage({type:'pose',id,points,moving,rising:gate.rising,roof,unchanged:gate.unchanged,ms:performance.now()-start},roof?[roof.buffer]:[])
     });
   } catch (e) {
     self.postMessage({type:'error',reason:e.message});

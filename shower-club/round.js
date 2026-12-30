@@ -261,13 +261,13 @@ class LiveGift{
       if(!valid){this.baseline.length=0;q.rebase()}
       if(valid&&t>.58&&t<1.52&&this.qualityTime>.22&&(p.leftQuality??1)>=.45&&(p.rightQuality??1)>=.45){
          const r=max(30,p.rx);
-         this.baseline.push([(p.cy-p.ly)/r,(p.cy-p.sy)/r,p.roll||0,p.ly,p.sy]);
+         this.baseline.push([(p.cy-p.ly)/r,(p.cy-p.sy)/r,p.roll||0,p.ly,p.sy,p.cy]);
          if(this.baseline.length>45)this.baseline.shift()
       }
       if(t>=LAND_AT&&!q.caught){
         if(!this.direct&&old<LAND_AT&&this.baseline.length>=6){
           const mid=floor(this.baseline.length*.5);
-          const sorted=[0,1,2,3,4].map(i=>this.baseline.map(a=>a[i]).sort((a,b)=>a-b));
+          const sorted=[0,1,2,3,4,5].map(i=>this.baseline.map(a=>a[i]).sort((a,b)=>a-b));
           if(sorted.slice(0,3).every(v=>v[floor(mid*1.6)]-v[floor(mid*.4)]<.16))q.neutral=sorted.map(v=>v[mid])
         }
         if(old<LAND_AT){

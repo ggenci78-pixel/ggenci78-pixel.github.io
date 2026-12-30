@@ -6,7 +6,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  p.setDefaultTimeout(14500);
  p.on('pageerror',e=>{console.log(e.message); errors.push(e.message)});
  await p.addInitScript(()=>{Object.defineProperty(navigator,'mediaDevices',{value:{getUserMedia(){throw Error('hardware disabled')}}})});
- const base=process.env.URL||'http://127.0.0.1:5204/';
+ const base=process.env.URL||'http://127.0.0.1:5205/';
  const click=id=>p.locator('#'+id).click(),txt=id=>p.locator('#'+id).textContent();
  const shot=file=>p.screenshot({path:'qa/'+file+'.jpg',quality:89});
  const goto=q=>p.goto(base+'?'+q,{waitUntil:'domcontentloaded'});

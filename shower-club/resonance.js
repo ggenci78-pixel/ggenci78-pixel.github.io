@@ -70,6 +70,15 @@ const resonance=(()=>{
    const wall=k.ink.at(x),base=alpha*(.53+.47*e.power)*pulse(age,.055,.19,.47);
    glow(c,x,y-9,58,29,'#95efff',base*.61,e.hit.angle);
    reflection(c,x,y-3,1.5,base,4,2,wall);
+   // Once the regular bubble is gone a lift can still answer beside the
+   // sleeve, below the autograph, without bringing back the wave.
+   if(e.uncovered&&age<.65&&duetEnabled&&iridescentGlass){
+     const u=age/.65,px=clamp(x+s*(6+13*u),VIEW.left+22,VIEW.right-22);
+     const py=y-11-4*u*(1-u)*(61+32*e.power)-17*u;
+     const a=alpha*pulse(age,.08,.38,.65)*clear(p,px,py,k.labels,k.mist);
+     if(a>.01)paintReplyPearl(c,{x:px,y:py,r:13+5*sin(PI*u),phase:age,side:s,
+       squash:.13*exp(-5*age)*cos(19*age),a},.35+.45*e.power,p.light)
+   }
    // The launch and the crown of the spout are two different highlights.
    for(let j=0;j<(quiet?25:42);j++){
      const d=drops[j],big=j<3;

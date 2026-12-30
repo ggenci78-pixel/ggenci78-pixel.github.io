@@ -80,3 +80,25 @@ test('small shoulder-height reversals during one bilateral shrug never multiply 
  assert.deepEqual(gestures(),['shoulder']);
  assert.equal(g.q.response.move.dir,-1)
 });
+
+test('size changes during camera warm-up cannot suppress a real lift or create one on their own',()=>{
+ for(const active of [true,false]){
+   const g=LiveGift.live(()=>.9),ref=photoPose();
+   g.offer(10,'Luna',{direct:true,rare:false});g.timelineOnly=true;
+   for(let n=0;n<54;n++){
+     const later=n>=25,lift=active&&later;
+     g.step(1/30,{...ref,rx:later?103:117,cy:later?338:345,ly:lift?459:477,sy:later?484:480,
+       quality:1,leftQuality:1,rightQuality:1,sampleId:Math.floor(n/3),roll:0,
+       moving:[false,lift,false],rising:[lift,false]})
+   }
+   assert.equal(g.events.filter(e=>e.type==='shoulder').length,active?1:0)
+ }
+});
+
+test('a soft lift in the signature phase answers only at the shoulder, with no return of the wave',()=>{
+ const {run,g,gestures}=session();
+ run(105);assert(g.mist);
+ run(8,'shoulder',1,.055);
+ assert.deepEqual(gestures(),['shoulder']);assert(g.q.response.move.uncovered);
+ assert.equal(g.rippleGain,0)
+});

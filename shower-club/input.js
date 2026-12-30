@@ -650,6 +650,7 @@ class PoseSession{
     if(data.unchanged&&data.points?.length===0&&input.quality>=.22&&this.sent-this.latest<140)return;
     const pose=landmarksToPose(data.points);
     if(pose&&Array.isArray(data.moving))pose.moving=data.moving;
+    if(pose&&Array.isArray(data.rising))pose.rising=data.rising;
     // The pending canvas and these landmarks refer to the same unpainted
     // frame. Never feed the gift overlay back into the edge estimator.
     input._acceptPose(pose,pose?input._surfaceFrame(this.frame):null,data.roof);
@@ -803,7 +804,8 @@ return class LiveInput{
       this.pose={...p}
     }
     this.goal=p;this.quality=this.pose.quality=p.quality;
-    this.pose.leftQuality=p.leftQuality;this.pose.rightQuality=p.rightQuality;this.pose.moving=p.moving
+    this.pose.leftQuality=p.leftQuality;this.pose.rightQuality=p.rightQuality;
+    this.pose.moving=p.moving;this.pose.rising=p.rising
   }
   stop(){
     this.rev++;this.busy=false;this.error='';this.mode='demo';

@@ -16,7 +16,7 @@ const full=process.argv.includes('--full'),round=x=>Math.round(x*10)/10;
    // Leave the studio's clock stopped. The test drives the real gift engine.
    window.requestAnimationFrame=()=>0;
   });
-  await p.goto('http://127.0.0.1:5204/?glow=1');
+  await p.goto('http://127.0.0.1:5205/?glow=1');
   await p.waitForFunction(()=>!document.getElementById('send').disabled,null,{polling:80});
   const results=await p.evaluate(async full=>{
    await document.fonts.ready;

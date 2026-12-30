@@ -897,7 +897,7 @@ body:not(.clean) #stage{justify-self:center;max-width:max(220px,calc((100svh - v
 <dialog id="help">
  <div class="row"><h3>怎么玩</h3><button class="x" data-dismiss aria-label="关闭"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>
  <h4>让泡泡跟着你动</h4>
- <p>点「开摄像头」，让头顶和两肩都入镜。画面就绪后自动预演。循环试镜时可点「停止循环」，也能直接送出新礼物。轻抬一侧肩膀，会溅起一簇水珠。向一侧歪头，亮水珠会绕过发顶向那边滑落。回正后可以再试。</p>
+ <p>点「开摄像头」，让头顶和两肩都入镜。画面就绪后自动预演。循环试镜时可点「停止循环」，也能直接送出新礼物。轻抬一侧肩膀，同侧泡泡会弹起。放下后可再抬。向一侧歪头，亮水珠会绕过发顶向那边滑落。回正后可以再试。</p>
  <h4>让水光和音波跟着声音起伏</h4>
  <p>点「开麦试唱」并允许麦克风访问。说句话，或者一长两短地哼几声。先轻声哼，再慢慢唱响。声起时，水波沿肩头两侧传向发顶。收声后余波逐渐回落，起雾前水波消失。保持安静或不开麦也能看完整段特效。</p>
  <h4>送一颗，还是送十颗</h4>
@@ -2200,7 +2200,7 @@ class GiftReply {
   }
   gesture(p,weak,dt){
     if(!p||weak||p.quality<.19){this.rebase();return false}
-    const rx=max(30,p.rx),a=[(p.cy-p.ly)/rx,(p.cy-p.sy)/rx,p.roll||0,p.ly,p.sy];
+    const rx=max(30,p.rx),a=[(p.cy-p.ly)/rx,(p.cy-p.sy)/rx,p.roll||0,p.ly,p.sy,p.cy];
     if(!a.every(Number.isFinite)){this.rebase();return false}
     if(!this.neutral)this.neutral=a.slice();
     const d=this.neutral,quality=[p.leftQuality??1,p.rightQuality??1];
@@ -2213,37 +2213,58 @@ class GiftReply {
       }
       this.shoulderReady[i]=true;
       if(d[i]==null){d[i]=a[i];d[i+3]=a[i+3]}
-      return a[i]-d[i]
+      // Compare distances at ONE scale. A change in estimated face size
+      // between the resting frame and the lift must not swallow the lift.
+      return ((d[i+3]-a[i+3])-(d[5]-p.cy))/rx
     });
     // A nod changes both head-relative distances equally. A real shrug moves
     // the shoulders up on screen too. Keep the asymmetric part in either case.
     const [left,right]=lift;
     const both=this.shoulderReady.every(Boolean);
     const common=both?max(0,min(left,right)):0;
-    const side=left>=right?0:1;
+    // Use screen travel to choose a side. The height of a single
+    // shoulder in a still frame is immaterial, even in a tilted chair.
+    const side=both?(d[3]-p.ly>=d[4]-p.sy?0:1):left>=right?0:1;
     const vertical=(d[side+3]-a[side+3])/rx;
     const raise=both?max(left,right)-common+clamp(vertical,0,common):min(max(left,right),max(0,vertical));
     const roll=a[2]-d[2];
     // A pose estimate needs matching visual motion at the selected anchor.
     // Without a local signal, reacquire the neutral position instead of firing.
     const verified=p.sampleId!=null&&Array.isArray(p.moving);
-    const tiltLimit=verified?.095:.15,raiseLimit=verified?.079:.12;
+    const tiltLimit=verified?.095:.15;
     const tilt=p.moving&&!p.moving[0]?0:abs(roll)/tiltLimit;
+    // For a small lift, require three independent measurements: the seam
+    // rises in the image, it approaches the face, and it overtakes the
+    // opposite seam. Nodding, breathing and whole-body sway each fail one.
+    const other=both?(d[4-side]-a[4-side])/rx:0;
+    const head=(d[5]-p.cy)/rx;
+    const isolated=min(vertical,vertical-head,vertical-other);
+    const sleeve=verified?p.moving[side+1]&&(!p.rising||p.rising[side]):
+      p.sampleId!=null&&quality[side]>.65;
+    const gentle=both&&sleeve&&abs(roll)<.052&&other>-.032&&other-head>-.034&&
+      min(...quality)>.48&&isolated>.018;
+    const sensitive=verified?(abs(roll)>.024?.052:p.moving[0]?.041:.037):.053;
+    // A shared breath or a turning torso must not take the lower threshold.
+    const bilateral=both&&other>.032&&vertical-other<.045;
+    const raiseLimit=verified?(bilateral?.116:.079):.12;
     const substantial=vertical>=raiseLimit*.48;
-    const shoulder=p.moving&&(!p.moving[side+1]||!substantial)?0:raise/raiseLimit;
+    const strong=p.moving&&(!p.moving[side+1]||!substantial)?0:raise/raiseLimit;
+    const shoulder=max(strong,gentle?isolated/sensitive:0);
     const v=max(shoulder,tilt);
     // Motion evidence expires before a held pose does. Keep the same signed
     // gesture latched until the performer actually returns to neutral.
     if(this.guard){
       const sign=this.guard==='tilt1'?1:-1;
+      const heldSide=this.guard==='shoulder0'?0:1;
+      const travel=(d[heldSide+3]-a[heldSide+3])/rx;
       const stays=this.guard.startsWith('tilt')?roll*sign>tiltLimit*.49:
-        raise>raiseLimit*.49&&vertical>raiseLimit*.23;
+        this.shoulderReady[heldSide]&&travel>.018&&travel-head>.015;
       if(!stays)this.guard=''
     }
     this.power=clamp(max(this.guard?.52:0,v*.72));
-    if(v<.6&&!this.guard)for(let i=0;i<5;i++)if(d[i]!=null){
-      const moving=verified&&p.moving[i===2?0:i%3+1];
-      d[i]=mix(d[i],a[i],1-exp(-dt*(moving?.23:.82)))
+    if(v<.6&&!this.guard&&!gentle)for(let i=0;i<6;i++)if(d[i]!=null){
+      const moving=verified&&p.moving[i===2||i===5?0:i%3+1];
+      d[i]=mix(d[i],a[i],1-exp(-dt*(moving?.16:.82)))
     }
     // Rotation moves both shoulder endpoints. Once a tilt is unambiguous,
     // let it own the gesture, even if the larger endpoint moved farther.
@@ -2262,7 +2283,7 @@ class GiftReply {
     if(kind==='shoulder'&&p.sampleId!=null){
       const opposite=both&&min(left,right)<-.055;
       const uncertain=opposite||tilt>(verified?.59:.39);
-      const minTime=uncertain?.35:verified?.103:.18;
+      const minTime=uncertain?.35:gentle&&verified?.065:verified?.103:.18;
       const minSamples=uncertain?4:verified?2:3;
       if(this.intent<minTime||this.samples<minSamples)return '';
       if(opposite&&tilt>.55)return ''
@@ -5603,8 +5624,8 @@ const responses=(()=>{
    if(!q.shoulderReady[i]||d[i+3]==null)return 0;
    const y=i?p.sy:p.ly,rx=max(30,p.rx);
    // Moving the entire head and torso up together isn't a bigger shrug.
-   const relative=(p.cy-y)/rx-d[i],vertical=(d[i+3]-y)/rx;
-   return clamp((min(vertical,relative)-.027)/.16)
+   const vertical=(d[i+3]-y)/rx,relative=vertical-(d[5]-p.cy)/rx;
+   return clamp((min(vertical,relative)-.014)/.173)**.73
  }
  function register(g,p,r,kind){
    const q=g.q;
@@ -5612,6 +5633,13 @@ const responses=(()=>{
    const hit=new Side(p,dir).at(.62);
    const e={at:g.elapsed,dir,power:clamp(amount(q,p,kind,dir),.22,1),kind,id:q.candidate,
      hit:{x:hit.x,y:hit.y,angle:Math.atan(new Side(p,dir).slope(.62))*dir,side:dir}};
+   if(kind==='shoulder'){
+     const until=(LAND_AT-g.clock)/g.speed;
+     e.contactDelay=until>0&&until<.245?until:0;
+     const labels=r.labels;
+     e.uncovered=g.mist||q.sent&&g.elapsed-q.releasedSec>.48||
+       (labels&&labels.every(b=>b.side!==dir||b.a<.15))
+   }
    // A direct side change starts at the new side's neutral position. Never
    // transfer an old hold (or its velocity) to a different shoulder.
    if(r[kind]?.dir!==dir)r[kind==='tilt'?'lean':'raised']=0;
@@ -5696,8 +5724,12 @@ const responses=(()=>{
      return {lean:clamp(.95*r.lean+flick),hop:0}
    }
    const near=e.dir===side;
-   const spring=e.power*envelope(t-(near?0:.107),.098,.132,.29);
-   return {lean:0,hop:near?clamp(.78*r.raised+.39*spring):.25*spring}
+   // A short, perceptible kick even for a soft lift. When the large
+   // bubble is just about to touch the sleeve, keep that impulse for
+   // the compression/release rather than losing it at contact.
+   const u=near&&side===g.q.leadSide?t-(e.contactDelay||0):t;
+   const spring=envelope(u-(near?0:.11),.112,.143,.40);
+   return {lean:0,hop:near?clamp(.78*r.raised+(.43+.08*e.power)*spring):.075*e.power*envelope(t-.093,.092,.113,.275)}
  }
  function flight(g,p,b){
    const q=g.q,r=q.response;
@@ -6042,13 +6074,13 @@ class LiveGift{
       if(!valid){this.baseline.length=0;q.rebase()}
       if(valid&&t>.58&&t<1.52&&this.qualityTime>.22&&(p.leftQuality??1)>=.45&&(p.rightQuality??1)>=.45){
          const r=max(30,p.rx);
-         this.baseline.push([(p.cy-p.ly)/r,(p.cy-p.sy)/r,p.roll||0,p.ly,p.sy]);
+         this.baseline.push([(p.cy-p.ly)/r,(p.cy-p.sy)/r,p.roll||0,p.ly,p.sy,p.cy]);
          if(this.baseline.length>45)this.baseline.shift()
       }
       if(t>=LAND_AT&&!q.caught){
         if(!this.direct&&old<LAND_AT&&this.baseline.length>=6){
           const mid=floor(this.baseline.length*.5);
-          const sorted=[0,1,2,3,4].map(i=>this.baseline.map(a=>a[i]).sort((a,b)=>a-b));
+          const sorted=[0,1,2,3,4,5].map(i=>this.baseline.map(a=>a[i]).sort((a,b)=>a-b));
           if(sorted.slice(0,3).every(v=>v[floor(mid*1.6)]-v[floor(mid*.4)]<.16))q.neutral=sorted.map(v=>v[mid])
         }
         if(old<LAND_AT){
@@ -6746,6 +6778,15 @@ const resonance=(()=>{
    const wall=k.ink.at(x),base=alpha*(.53+.47*e.power)*pulse(age,.055,.19,.47);
    glow(c,x,y-9,58,29,'#95efff',base*.61,e.hit.angle);
    reflection(c,x,y-3,1.5,base,4,2,wall);
+   // Once the regular bubble is gone a lift can still answer beside the
+   // sleeve, below the autograph, without bringing back the wave.
+   if(e.uncovered&&age<.65&&duetEnabled&&iridescentGlass){
+     const u=age/.65,px=clamp(x+s*(6+13*u),VIEW.left+22,VIEW.right-22);
+     const py=y-11-4*u*(1-u)*(61+32*e.power)-17*u;
+     const a=alpha*pulse(age,.08,.38,.65)*clear(p,px,py,k.labels,k.mist);
+     if(a>.01)paintReplyPearl(c,{x:px,y:py,r:13+5*sin(PI*u),phase:age,side:s,
+       squash:.13*exp(-5*age)*cos(19*age),a},.35+.45*e.power,p.light)
+   }
    // The launch and the crown of the spout are two different highlights.
    for(let j=0;j<(quiet?25:42);j++){
      const d=drops[j],big=j<3;
@@ -8166,6 +8207,7 @@ class PoseSession{
     if(data.unchanged&&data.points?.length===0&&input.quality>=.22&&this.sent-this.latest<140)return;
     const pose=landmarksToPose(data.points);
     if(pose&&Array.isArray(data.moving))pose.moving=data.moving;
+    if(pose&&Array.isArray(data.rising))pose.rising=data.rising;
     // The pending canvas and these landmarks refer to the same unpainted
     // frame. Never feed the gift overlay back into the edge estimator.
     input._acceptPose(pose,pose?input._surfaceFrame(this.frame):null,data.roof);
@@ -8319,7 +8361,8 @@ return class LiveInput{
       this.pose={...p}
     }
     this.goal=p;this.quality=this.pose.quality=p.quality;
-    this.pose.leftQuality=p.leftQuality;this.pose.rightQuality=p.rightQuality;this.pose.moving=p.moving
+    this.pose.leftQuality=p.leftQuality;this.pose.rightQuality=p.rightQuality;
+    this.pose.moving=p.moving;this.pose.rising=p.rising
   }
   stop(){
     this.rev++;this.busy=false;this.error='';this.mode='demo';
@@ -8930,11 +8973,14 @@ function stepRoom(dt){
  }
  const t=game.elapsed;
  const env=responses.envelope;
- const lift=(mode==='shoulder'||mode==='duet')?env(t-1.53,.12,.38,.64):0;
+ const soft=mode==='shoulder';
+ const lift=soft?env(t-.65,.17,.41,.58):mode==='duet'?env(t-1.53,.12,.38,.64):0;
+ const other=soft?env(t-1.88,.16,.41,.60):0;
  const tilt=(mode==='tilt'||mode==='turn')?env(t-1.36,.19,.51,.96):0;
  const p={...pose,quality:1,leftQuality:1,rightQuality:1,sampleId:Math.floor(t*20),
-   ly:pose.ly-pose.rx*.25*lift,roll:tilt*.31,moving:[tilt>.01,lift>.01,false]};
- const audio=['voice','duet','turn'].includes(mode);
+   ly:pose.ly-pose.rx*(soft?.055:.25)*lift,sy:pose.sy-pose.rx*.055*other,
+   roll:tilt*.31,moving:[tilt>.01,lift>.01,other>.01],rising:[lift>.01,other>.01]};
+ const audio=['voice','duet','turn','shoulder'].includes(mode);
  // A quiet onset, a sustained rise and shorter phrases for the voice-only
  // still preview. Camera, file and microphone signals returned above.
  const level=mode==='voice'?(
@@ -9233,7 +9279,7 @@ function stats(){return {s:0,ms:[],weak:0,tracked:0,events:{},inference:[],paint
 let windowStats=stats(),low=0,lastSample=-1;
 function finishSample(){
  if(!sample)return;
- reading={...summary(sample),mode:sample.mode,tracker:media.trackerMode,format:'v44',renderSize:[screen.width,screen.height],adaptive:game.lean};
+ reading={...summary(sample),mode:sample.mode,tracker:media.trackerMode,format:'v45',renderSize:[screen.width,screen.height],adaptive:game.lean};
  sample=null;$('report').disabled=false;
  set('testNote',reading.seconds+' 秒 · '+reading.fps+' fps · P95 '+reading.p95+' ms'+(reading.weakRatio==null?' · 静态样片':' · 弱跟随 '+Math.round(reading.weakRatio*100)+'%'));
  blink('测试完成，可在设置里保存数据')
@@ -9743,6 +9789,7 @@ function startStudio(){
  }
  ready=true;st.live=true;still();paint(ctx);sync();
  const params=new URLSearchParams(location.search);
+ if(params.get('tier')==='5')pickTier(5);
  if(params.get('debug')==='1'){$('developer').open=true;$('lab').showModal()}
  // Build the glass grain once between frames, before the first signature.
  const warm=()=>{if(!st.plate)condensation(ctx)};

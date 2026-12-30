@@ -18,10 +18,10 @@ function landmarks(roll,lift,right=false,confidence=.98){
   return [(u-37.5)/405,y/720,shoulder?confidence:.98]
  })
 }
-function pixels(roll,lift,right=false){
+function pixels(roll,lift,right=false,cloth=44){
  const a=new Uint8ClampedArray(54*96*4);
  for(let y=0;y<96;y++)for(let x=0;x<54;x++){
-  let edge=right?67:65,contrast=44;
+  let edge=right?67:65,contrast=cloth;
   if(x>=13&&x<=40){
     edge=36+(x-27)*Math.tan(roll);contrast=58
   }else if((x>40)===right)edge-=lift/7.5;
@@ -30,7 +30,7 @@ function pixels(roll,lift,right=false){
  }
  return a
 }
-async function trial({angle=0,up=0,hz=12,right=false,frozen=false,confidence=.98}){
+async function trial({angle=0,up=0,hz=12,right=false,frozen=false,confidence=.98,cloth=44,direction=1}){
  const {MotionGate}=await import('./vision/motion.mjs');
  const gate=new MotionGate(),q=new GiftReply();
  const input=Object.assign(Object.create(LiveInput.prototype),{
@@ -48,9 +48,9 @@ async function trial({angle=0,up=0,hz=12,right=false,frozen=false,confidence=.98
    const amount=Math.max(0,Math.min(1,(phase-.34)/.56,(2.43-phase)/.38));
    const roll=angle*amount,lift=up*amount;
    const points=landmarks(roll,lift,right,confidence);
-   const frame=frozen?pixels(0,0,right):pixels(roll,lift,right);
+   const frame=frozen?pixels(0,0,right):pixels(roll,lift*direction,right,cloth);
    const moving=gate.read(frame,points,t*1000);
-   input._acceptPose({...landmarksToPose(points),moving})
+   input._acceptPose({...landmarksToPose(points),moving,rising:gate.rising.slice()})
   }
   const p=input.step(1/30),was=q.guard;
   q.gesture(p,false,1/30);
@@ -83,5 +83,18 @@ test('a slow sleeve edge can accumulate evidence without moving the other side',
    const moving=gate.read(pixels(0,1.1*n),landmarks(0,1.1*n),67*n);
    if(n===1)assert.deepEqual(moving,[false,false,false]);
    if(n===4)assert.deepEqual(moving,[false,true,false])
+ }
+});
+
+test('a small upward seam survives contrast changes, two filters and rearming on either side',async()=>{
+ for(const hz of [6,8,12,15])for(const right of [false,true])for(const cloth of [22,44,-22]){
+   const events=await trial({hz,right,up:6.5,cloth});
+   assert.deepEqual(events.map(([id])=>id),Array(2).fill(right?'shoulder1':'shoulder0'),
+     JSON.stringify({hz,right,cloth,events}))
+ }
+});
+test('a landmark shift in the opposite direction to a visible sleeve cannot authorize a soft lift',async()=>{
+ for(const right of [false,true]){
+   assert.deepEqual(await trial({right,up:7,direction:-1}),[]);
  }
 });

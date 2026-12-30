@@ -111,7 +111,7 @@ class GiftReply {
   }
   gesture(p,weak,dt){
     if(!p||weak||p.quality<.19){this.rebase();return false}
-    const rx=max(30,p.rx),a=[(p.cy-p.ly)/rx,(p.cy-p.sy)/rx,p.roll||0,p.ly,p.sy];
+    const rx=max(30,p.rx),a=[(p.cy-p.ly)/rx,(p.cy-p.sy)/rx,p.roll||0,p.ly,p.sy,p.cy];
     if(!a.every(Number.isFinite)){this.rebase();return false}
     if(!this.neutral)this.neutral=a.slice();
     const d=this.neutral,quality=[p.leftQuality??1,p.rightQuality??1];
@@ -124,37 +124,58 @@ class GiftReply {
       }
       this.shoulderReady[i]=true;
       if(d[i]==null){d[i]=a[i];d[i+3]=a[i+3]}
-      return a[i]-d[i]
+      // Compare distances at ONE scale. A change in estimated face size
+      // between the resting frame and the lift must not swallow the lift.
+      return ((d[i+3]-a[i+3])-(d[5]-p.cy))/rx
     });
     // A nod changes both head-relative distances equally. A real shrug moves
     // the shoulders up on screen too. Keep the asymmetric part in either case.
     const [left,right]=lift;
     const both=this.shoulderReady.every(Boolean);
     const common=both?max(0,min(left,right)):0;
-    const side=left>=right?0:1;
+    // Use screen travel to choose a side. The height of a single
+    // shoulder in a still frame is immaterial, even in a tilted chair.
+    const side=both?(d[3]-p.ly>=d[4]-p.sy?0:1):left>=right?0:1;
     const vertical=(d[side+3]-a[side+3])/rx;
     const raise=both?max(left,right)-common+clamp(vertical,0,common):min(max(left,right),max(0,vertical));
     const roll=a[2]-d[2];
     // A pose estimate needs matching visual motion at the selected anchor.
     // Without a local signal, reacquire the neutral position instead of firing.
     const verified=p.sampleId!=null&&Array.isArray(p.moving);
-    const tiltLimit=verified?.095:.15,raiseLimit=verified?.079:.12;
+    const tiltLimit=verified?.095:.15;
     const tilt=p.moving&&!p.moving[0]?0:abs(roll)/tiltLimit;
+    // For a small lift, require three independent measurements: the seam
+    // rises in the image, it approaches the face, and it overtakes the
+    // opposite seam. Nodding, breathing and whole-body sway each fail one.
+    const other=both?(d[4-side]-a[4-side])/rx:0;
+    const head=(d[5]-p.cy)/rx;
+    const isolated=min(vertical,vertical-head,vertical-other);
+    const sleeve=verified?p.moving[side+1]&&(!p.rising||p.rising[side]):
+      p.sampleId!=null&&quality[side]>.65;
+    const gentle=both&&sleeve&&abs(roll)<.052&&other>-.032&&other-head>-.034&&
+      min(...quality)>.48&&isolated>.018;
+    const sensitive=verified?(abs(roll)>.024?.052:p.moving[0]?.041:.037):.053;
+    // A shared breath or a turning torso must not take the lower threshold.
+    const bilateral=both&&other>.032&&vertical-other<.045;
+    const raiseLimit=verified?(bilateral?.116:.079):.12;
     const substantial=vertical>=raiseLimit*.48;
-    const shoulder=p.moving&&(!p.moving[side+1]||!substantial)?0:raise/raiseLimit;
+    const strong=p.moving&&(!p.moving[side+1]||!substantial)?0:raise/raiseLimit;
+    const shoulder=max(strong,gentle?isolated/sensitive:0);
     const v=max(shoulder,tilt);
     // Motion evidence expires before a held pose does. Keep the same signed
     // gesture latched until the performer actually returns to neutral.
     if(this.guard){
       const sign=this.guard==='tilt1'?1:-1;
+      const heldSide=this.guard==='shoulder0'?0:1;
+      const travel=(d[heldSide+3]-a[heldSide+3])/rx;
       const stays=this.guard.startsWith('tilt')?roll*sign>tiltLimit*.49:
-        raise>raiseLimit*.49&&vertical>raiseLimit*.23;
+        this.shoulderReady[heldSide]&&travel>.018&&travel-head>.015;
       if(!stays)this.guard=''
     }
     this.power=clamp(max(this.guard?.52:0,v*.72));
-    if(v<.6&&!this.guard)for(let i=0;i<5;i++)if(d[i]!=null){
-      const moving=verified&&p.moving[i===2?0:i%3+1];
-      d[i]=mix(d[i],a[i],1-exp(-dt*(moving?.23:.82)))
+    if(v<.6&&!this.guard&&!gentle)for(let i=0;i<6;i++)if(d[i]!=null){
+      const moving=verified&&p.moving[i===2||i===5?0:i%3+1];
+      d[i]=mix(d[i],a[i],1-exp(-dt*(moving?.16:.82)))
     }
     // Rotation moves both shoulder endpoints. Once a tilt is unambiguous,
     // let it own the gesture, even if the larger endpoint moved farther.
@@ -173,7 +194,7 @@ class GiftReply {
     if(kind==='shoulder'&&p.sampleId!=null){
       const opposite=both&&min(left,right)<-.055;
       const uncertain=opposite||tilt>(verified?.59:.39);
-      const minTime=uncertain?.35:verified?.103:.18;
+      const minTime=uncertain?.35:gentle&&verified?.065:verified?.103:.18;
       const minSamples=uncertain?4:verified?2:3;
       if(this.intent<minTime||this.samples<minSamples)return '';
       if(opposite&&tilt>.55)return ''

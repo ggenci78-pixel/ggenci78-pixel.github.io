@@ -352,11 +352,14 @@ function stepRoom(dt){
  }
  const t=game.elapsed;
  const env=responses.envelope;
- const lift=(mode==='shoulder'||mode==='duet')?env(t-1.53,.12,.38,.64):0;
+ const soft=mode==='shoulder';
+ const lift=soft?env(t-.65,.17,.41,.58):mode==='duet'?env(t-1.53,.12,.38,.64):0;
+ const other=soft?env(t-1.88,.16,.41,.60):0;
  const tilt=(mode==='tilt'||mode==='turn')?env(t-1.36,.19,.51,.96):0;
  const p={...pose,quality:1,leftQuality:1,rightQuality:1,sampleId:Math.floor(t*20),
-   ly:pose.ly-pose.rx*.25*lift,roll:tilt*.31,moving:[tilt>.01,lift>.01,false]};
- const audio=['voice','duet','turn'].includes(mode);
+   ly:pose.ly-pose.rx*(soft?.055:.25)*lift,sy:pose.sy-pose.rx*.055*other,
+   roll:tilt*.31,moving:[tilt>.01,lift>.01,other>.01],rising:[lift>.01,other>.01]};
+ const audio=['voice','duet','turn','shoulder'].includes(mode);
  // A quiet onset, a sustained rise and shorter phrases for the voice-only
  // still preview. Camera, file and microphone signals returned above.
  const level=mode==='voice'?(
@@ -655,7 +658,7 @@ function stats(){return {s:0,ms:[],weak:0,tracked:0,events:{},inference:[],paint
 let windowStats=stats(),low=0,lastSample=-1;
 function finishSample(){
  if(!sample)return;
- reading={...summary(sample),mode:sample.mode,tracker:media.trackerMode,format:'v44',renderSize:[screen.width,screen.height],adaptive:game.lean};
+ reading={...summary(sample),mode:sample.mode,tracker:media.trackerMode,format:'v45',renderSize:[screen.width,screen.height],adaptive:game.lean};
  sample=null;$('report').disabled=false;
  set('testNote',reading.seconds+' 秒 · '+reading.fps+' fps · P95 '+reading.p95+' ms'+(reading.weakRatio==null?' · 静态样片':' · 弱跟随 '+Math.round(reading.weakRatio*100)+'%'));
  blink('测试完成，可在设置里保存数据')
@@ -938,6 +941,7 @@ function startStudio(){
  }
  ready=true;st.live=true;still();paint(ctx);sync();
  const params=new URLSearchParams(location.search);
+ if(params.get('tier')==='5')pickTier(5);
  if(params.get('debug')==='1'){$('developer').open=true;$('lab').showModal()}
  // Build the glass grain once between frames, before the first signature.
  const warm=()=>{if(!st.plate)condensation(ctx)};

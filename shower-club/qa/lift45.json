@@ -1,0 +1,1528 @@
+{
+  "before": {
+    "input": "synthetic edges + poses",
+    "group": {
+      "lift": {
+        "passed": 0,
+        "trials": 12
+      },
+      "held": {
+        "passed": 0,
+        "trials": 6
+      },
+      "repeat": {
+        "passed": 0,
+        "trials": 6
+      },
+      "landing": {
+        "passed": 0,
+        "trials": 6
+      },
+      "quickLanding": {
+        "passed": 0,
+        "trials": 6
+      },
+      "sing": {
+        "passed": 3,
+        "trials": 3
+      },
+      "nod": {
+        "passed": 3,
+        "trials": 3
+      },
+      "sway": {
+        "passed": 3,
+        "trials": 3
+      },
+      "rock": {
+        "passed": 3,
+        "trials": 3
+      },
+      "breath": {
+        "passed": 3,
+        "trials": 3
+      },
+      "inhale": {
+        "passed": 3,
+        "trials": 3
+      },
+      "tilt": {
+        "passed": 3,
+        "trials": 3
+      },
+      "spike": {
+        "passed": 3,
+        "trials": 3
+      },
+      "stale": {
+        "passed": 3,
+        "trials": 3
+      },
+      "uncertain": {
+        "passed": 3,
+        "trials": 3
+      }
+    },
+    "rows": [
+      {
+        "case": "lift",
+        "hz": 8,
+        "side": "L",
+        "amp": 0.05,
+        "gestures": "-",
+        "delayMs": "",
+        "risePx": "",
+        "farPx": "",
+        "ok": false
+      },
+      {
+        "case": "lift",
+        "hz": 8,
+        "side": "L",
+        "amp": 0.06,
+        "gestures": "-",
+        "delayMs": "",
+        "risePx": "",
+        "farPx": "",
+        "ok": false
+      },
+      {
+        "case": "held",
+        "hz": 8,
+        "side": "L",
+        "amp": 0.06,
+        "gestures": "-",
+        "delayMs": "",
+        "risePx": "",
+        "farPx": "",
+        "ok": false
+      },
+      {
+        "case": "repeat",
+        "hz": 8,
+        "side": "L",
+        "amp": 0.06,
+        "gestures": "-",
+        "delayMs": "",
+        "risePx": "",
+        "farPx": "",
+        "ok": false
+      },
+      {
+        "case": "landing",
+        "hz": 8,
+        "side": "L",
+        "amp": 0.06,
+        "gestures": "-",
+        "delayMs": "",
+        "risePx": "",
+        "farPx": "",
+        "ok": false
+      },
+      {
+        "case": "quickLanding",
+        "hz": 8,
+        "side": "L",
+        "amp": 0.06,
+        "gestures": "-",
+        "delayMs": "",
+        "risePx": "",
+        "farPx": "",
+        "ok": false
+      },
+      {
+        "case": "lift",
+        "hz": 8,
+        "side": "R",
+        "amp": 0.05,
+        "gestures": "-",
+        "delayMs": "",
+        "risePx": "",
+        "farPx": "",
+        "ok": false
+      },
+      {
+        "case": "lift",
+        "hz": 8,
+        "side": "R",
+        "amp": 0.06,
+        "gestures": "-",
+        "delayMs": "",
+        "risePx": "",
+        "farPx": "",
+        "ok": false
+      },
+      {
+        "case": "held",
+        "hz": 8,
+        "side": "R",
+        "amp": 0.06,
+        "gestures": "-",
+        "delayMs": "",
+        "risePx": "",
+        "farPx": "",
+        "ok": false
+      },
+      {
+        "case": "repeat",
+        "hz": 8,
+        "side": "R",
+        "amp": 0.06,
+        "gestures": "-",
+        "delayMs": "",
+        "risePx": "",
+        "farPx": "",
+        "ok": false
+      },
+      {
+        "case": "landing",
+        "hz": 8,
+        "side": "R",
+        "amp": 0.06,
+        "gestures": "-",
+        "delayMs": "",
+        "risePx": "",
+        "farPx": "",
+        "ok": false
+      },
+      {
+        "case": "quickLanding",
+        "hz": 8,
+        "side": "R",
+        "amp": 0.06,
+        "gestures": "-",
+        "delayMs": "",
+        "risePx": "",
+        "farPx": "",
+        "ok": false
+      },
+      {
+        "case": "sing",
+        "hz": 8,
+        "side": "",
+        "gestures": "-",
+        "delayMs": "",
+        "risePx": "",
+        "farPx": "",
+        "ok": true
+      },
+      {
+        "case": "nod",
+        "hz": 8,
+        "side": "",
+        "gestures": "-",
+        "delayMs": "",
+        "risePx": "",
+        "farPx": "",
+        "ok": true
+      },
+      {
+        "case": "sway",
+        "hz": 8,
+        "side": "",
+        "gestures": "-",
+        "delayMs": "",
+        "risePx": "",
+        "farPx": "",
+        "ok": true
+      },
+      {
+        "case": "rock",
+        "hz": 8,
+        "side": "",
+        "gestures": "-",
+        "delayMs": "",
+        "risePx": "",
+        "farPx": "",
+        "ok": true
+      },
+      {
+        "case": "breath",
+        "hz": 8,
+        "side": "",
+        "gestures": "-",
+        "delayMs": "",
+        "risePx": "",
+        "farPx": "",
+        "ok": true
+      },
+      {
+        "case": "inhale",
+        "hz": 8,
+        "side": "",
+        "gestures": "-",
+        "delayMs": "",
+        "risePx": "",
+        "farPx": "",
+        "ok": true
+      },
+      {
+        "case": "tilt",
+        "hz": 8,
+        "side": "",
+        "gestures": "tilt",
+        "delayMs": "",
+        "risePx": "",
+        "farPx": "",
+        "ok": true
+      },
+      {
+        "case": "spike",
+        "hz": 8,
+        "side": "",
+        "gestures": "-",
+        "delayMs": "",
+        "risePx": "",
+        "farPx": "",
+        "ok": true
+      },
+      {
+        "case": "stale",
+        "hz": 8,
+        "side": "",
+        "gestures": "-",
+        "delayMs": "",
+        "risePx": "",
+        "farPx": "",
+        "ok": true
+      },
+      {
+        "case": "uncertain",
+        "hz": 8,
+        "side": "",
+        "gestures": "-",
+        "delayMs": "",
+        "risePx": "",
+        "farPx": "",
+        "ok": true
+      },
+      {
+        "case": "lift",
+        "hz": 12,
+        "side": "L",
+        "amp": 0.05,
+        "gestures": "-",
+        "delayMs": "",
+        "risePx": "",
+        "farPx": "",
+        "ok": false
+      },
+      {
+        "case": "lift",
+        "hz": 12,
+        "side": "L",
+        "amp": 0.06,
+        "gestures": "-",
+        "delayMs": "",
+        "risePx": "",
+        "farPx": "",
+        "ok": false
+      },
+      {
+        "case": "held",
+        "hz": 12,
+        "side": "L",
+        "amp": 0.06,
+        "gestures": "-",
+        "delayMs": "",
+        "risePx": "",
+        "farPx": "",
+        "ok": false
+      },
+      {
+        "case": "repeat",
+        "hz": 12,
+        "side": "L",
+        "amp": 0.06,
+        "gestures": "-",
+        "delayMs": "",
+        "risePx": "",
+        "farPx": "",
+        "ok": false
+      },
+      {
+        "case": "landing",
+        "hz": 12,
+        "side": "L",
+        "amp": 0.06,
+        "gestures": "-",
+        "delayMs": "",
+        "risePx": "",
+        "farPx": "",
+        "ok": false
+      },
+      {
+        "case": "quickLanding",
+        "hz": 12,
+        "side": "L",
+        "amp": 0.06,
+        "gestures": "-",
+        "delayMs": "",
+        "risePx": "",
+        "farPx": "",
+        "ok": false
+      },
+      {
+        "case": "lift",
+        "hz": 12,
+        "side": "R",
+        "amp": 0.05,
+        "gestures": "-",
+        "delayMs": "",
+        "risePx": "",
+        "farPx": "",
+        "ok": false
+      },
+      {
+        "case": "lift",
+        "hz": 12,
+        "side": "R",
+        "amp": 0.06,
+        "gestures": "-",
+        "delayMs": "",
+        "risePx": "",
+        "farPx": "",
+        "ok": false
+      },
+      {
+        "case": "held",
+        "hz": 12,
+        "side": "R",
+        "amp": 0.06,
+        "gestures": "-",
+        "delayMs": "",
+        "risePx": "",
+        "farPx": "",
+        "ok": false
+      },
+      {
+        "case": "repeat",
+        "hz": 12,
+        "side": "R",
+        "amp": 0.06,
+        "gestures": "-",
+        "delayMs": "",
+        "risePx": "",
+        "farPx": "",
+        "ok": false
+      },
+      {
+        "case": "landing",
+        "hz": 12,
+        "side": "R",
+        "amp": 0.06,
+        "gestures": "-",
+        "delayMs": "",
+        "risePx": "",
+        "farPx": "",
+        "ok": false
+      },
+      {
+        "case": "quickLanding",
+        "hz": 12,
+        "side": "R",
+        "amp": 0.06,
+        "gestures": "-",
+        "delayMs": "",
+        "risePx": "",
+        "farPx": "",
+        "ok": false
+      },
+      {
+        "case": "sing",
+        "hz": 12,
+        "side": "",
+        "gestures": "-",
+        "delayMs": "",
+        "risePx": "",
+        "farPx": "",
+        "ok": true
+      },
+      {
+        "case": "nod",
+        "hz": 12,
+        "side": "",
+        "gestures": "-",
+        "delayMs": "",
+        "risePx": "",
+        "farPx": "",
+        "ok": true
+      },
+      {
+        "case": "sway",
+        "hz": 12,
+        "side": "",
+        "gestures": "-",
+        "delayMs": "",
+        "risePx": "",
+        "farPx": "",
+        "ok": true
+      },
+      {
+        "case": "rock",
+        "hz": 12,
+        "side": "",
+        "gestures": "-",
+        "delayMs": "",
+        "risePx": "",
+        "farPx": "",
+        "ok": true
+      },
+      {
+        "case": "breath",
+        "hz": 12,
+        "side": "",
+        "gestures": "-",
+        "delayMs": "",
+        "risePx": "",
+        "farPx": "",
+        "ok": true
+      },
+      {
+        "case": "inhale",
+        "hz": 12,
+        "side": "",
+        "gestures": "-",
+        "delayMs": "",
+        "risePx": "",
+        "farPx": "",
+        "ok": true
+      },
+      {
+        "case": "tilt",
+        "hz": 12,
+        "side": "",
+        "gestures": "tilt",
+        "delayMs": "",
+        "risePx": "",
+        "farPx": "",
+        "ok": true
+      },
+      {
+        "case": "spike",
+        "hz": 12,
+        "side": "",
+        "gestures": "-",
+        "delayMs": "",
+        "risePx": "",
+        "farPx": "",
+        "ok": true
+      },
+      {
+        "case": "stale",
+        "hz": 12,
+        "side": "",
+        "gestures": "-",
+        "delayMs": "",
+        "risePx": "",
+        "farPx": "",
+        "ok": true
+      },
+      {
+        "case": "uncertain",
+        "hz": 12,
+        "side": "",
+        "gestures": "-",
+        "delayMs": "",
+        "risePx": "",
+        "farPx": "",
+        "ok": true
+      },
+      {
+        "case": "lift",
+        "hz": 15,
+        "side": "L",
+        "amp": 0.05,
+        "gestures": "-",
+        "delayMs": "",
+        "risePx": "",
+        "farPx": "",
+        "ok": false
+      },
+      {
+        "case": "lift",
+        "hz": 15,
+        "side": "L",
+        "amp": 0.06,
+        "gestures": "-",
+        "delayMs": "",
+        "risePx": "",
+        "farPx": "",
+        "ok": false
+      },
+      {
+        "case": "held",
+        "hz": 15,
+        "side": "L",
+        "amp": 0.06,
+        "gestures": "-",
+        "delayMs": "",
+        "risePx": "",
+        "farPx": "",
+        "ok": false
+      },
+      {
+        "case": "repeat",
+        "hz": 15,
+        "side": "L",
+        "amp": 0.06,
+        "gestures": "-",
+        "delayMs": "",
+        "risePx": "",
+        "farPx": "",
+        "ok": false
+      },
+      {
+        "case": "landing",
+        "hz": 15,
+        "side": "L",
+        "amp": 0.06,
+        "gestures": "-",
+        "delayMs": "",
+        "risePx": "",
+        "farPx": "",
+        "ok": false
+      },
+      {
+        "case": "quickLanding",
+        "hz": 15,
+        "side": "L",
+        "amp": 0.06,
+        "gestures": "-",
+        "delayMs": "",
+        "risePx": "",
+        "farPx": "",
+        "ok": false
+      },
+      {
+        "case": "lift",
+        "hz": 15,
+        "side": "R",
+        "amp": 0.05,
+        "gestures": "-",
+        "delayMs": "",
+        "risePx": "",
+        "farPx": "",
+        "ok": false
+      },
+      {
+        "case": "lift",
+        "hz": 15,
+        "side": "R",
+        "amp": 0.06,
+        "gestures": "-",
+        "delayMs": "",
+        "risePx": "",
+        "farPx": "",
+        "ok": false
+      },
+      {
+        "case": "held",
+        "hz": 15,
+        "side": "R",
+        "amp": 0.06,
+        "gestures": "-",
+        "delayMs": "",
+        "risePx": "",
+        "farPx": "",
+        "ok": false
+      },
+      {
+        "case": "repeat",
+        "hz": 15,
+        "side": "R",
+        "amp": 0.06,
+        "gestures": "-",
+        "delayMs": "",
+        "risePx": "",
+        "farPx": "",
+        "ok": false
+      },
+      {
+        "case": "landing",
+        "hz": 15,
+        "side": "R",
+        "amp": 0.06,
+        "gestures": "-",
+        "delayMs": "",
+        "risePx": "",
+        "farPx": "",
+        "ok": false
+      },
+      {
+        "case": "quickLanding",
+        "hz": 15,
+        "side": "R",
+        "amp": 0.06,
+        "gestures": "-",
+        "delayMs": "",
+        "risePx": "",
+        "farPx": "",
+        "ok": false
+      },
+      {
+        "case": "sing",
+        "hz": 15,
+        "side": "",
+        "gestures": "-",
+        "delayMs": "",
+        "risePx": "",
+        "farPx": "",
+        "ok": true
+      },
+      {
+        "case": "nod",
+        "hz": 15,
+        "side": "",
+        "gestures": "-",
+        "delayMs": "",
+        "risePx": "",
+        "farPx": "",
+        "ok": true
+      },
+      {
+        "case": "sway",
+        "hz": 15,
+        "side": "",
+        "gestures": "-",
+        "delayMs": "",
+        "risePx": "",
+        "farPx": "",
+        "ok": true
+      },
+      {
+        "case": "rock",
+        "hz": 15,
+        "side": "",
+        "gestures": "-",
+        "delayMs": "",
+        "risePx": "",
+        "farPx": "",
+        "ok": true
+      },
+      {
+        "case": "breath",
+        "hz": 15,
+        "side": "",
+        "gestures": "-",
+        "delayMs": "",
+        "risePx": "",
+        "farPx": "",
+        "ok": true
+      },
+      {
+        "case": "inhale",
+        "hz": 15,
+        "side": "",
+        "gestures": "-",
+        "delayMs": "",
+        "risePx": "",
+        "farPx": "",
+        "ok": true
+      },
+      {
+        "case": "tilt",
+        "hz": 15,
+        "side": "",
+        "gestures": "tilt",
+        "delayMs": "",
+        "risePx": "",
+        "farPx": "",
+        "ok": true
+      },
+      {
+        "case": "spike",
+        "hz": 15,
+        "side": "",
+        "gestures": "-",
+        "delayMs": "",
+        "risePx": "",
+        "farPx": "",
+        "ok": true
+      },
+      {
+        "case": "stale",
+        "hz": 15,
+        "side": "",
+        "gestures": "-",
+        "delayMs": "",
+        "risePx": "",
+        "farPx": "",
+        "ok": true
+      },
+      {
+        "case": "uncertain",
+        "hz": 15,
+        "side": "",
+        "gestures": "-",
+        "delayMs": "",
+        "risePx": "",
+        "farPx": "",
+        "ok": true
+      }
+    ]
+  },
+  "current": {
+    "input": "synthetic edges + poses",
+    "group": {
+      "lift": {
+        "passed": 12,
+        "trials": 12
+      },
+      "held": {
+        "passed": 6,
+        "trials": 6
+      },
+      "repeat": {
+        "passed": 6,
+        "trials": 6
+      },
+      "landing": {
+        "passed": 6,
+        "trials": 6
+      },
+      "quickLanding": {
+        "passed": 6,
+        "trials": 6
+      },
+      "sing": {
+        "passed": 3,
+        "trials": 3
+      },
+      "nod": {
+        "passed": 3,
+        "trials": 3
+      },
+      "sway": {
+        "passed": 3,
+        "trials": 3
+      },
+      "rock": {
+        "passed": 3,
+        "trials": 3
+      },
+      "breath": {
+        "passed": 3,
+        "trials": 3
+      },
+      "inhale": {
+        "passed": 3,
+        "trials": 3
+      },
+      "tilt": {
+        "passed": 3,
+        "trials": 3
+      },
+      "spike": {
+        "passed": 3,
+        "trials": 3
+      },
+      "stale": {
+        "passed": 3,
+        "trials": 3
+      },
+      "uncertain": {
+        "passed": 3,
+        "trials": 3
+      }
+    },
+    "rows": [
+      {
+        "case": "lift",
+        "hz": 8,
+        "side": "L",
+        "amp": 0.05,
+        "gestures": "L",
+        "delayMs": "313",
+        "risePx": "60.4",
+        "farPx": "2.1",
+        "ok": true
+      },
+      {
+        "case": "lift",
+        "hz": 8,
+        "side": "L",
+        "amp": 0.06,
+        "gestures": "L",
+        "delayMs": "313",
+        "risePx": "64.8",
+        "farPx": "2.5",
+        "ok": true
+      },
+      {
+        "case": "held",
+        "hz": 8,
+        "side": "L",
+        "amp": 0.06,
+        "gestures": "L",
+        "delayMs": "313",
+        "risePx": "64.8",
+        "farPx": "2.5",
+        "ok": true
+      },
+      {
+        "case": "repeat",
+        "hz": 8,
+        "side": "L",
+        "amp": 0.06,
+        "gestures": "L L",
+        "delayMs": "313/360",
+        "risePx": "64.8/88.2",
+        "farPx": "2.5/2.5",
+        "ok": true
+      },
+      {
+        "case": "landing",
+        "hz": 8,
+        "side": "L",
+        "amp": 0.06,
+        "gestures": "L",
+        "delayMs": "363",
+        "risePx": "82",
+        "farPx": "2.5",
+        "ok": true
+      },
+      {
+        "case": "quickLanding",
+        "hz": 8,
+        "side": "L",
+        "amp": 0.06,
+        "gestures": "L",
+        "delayMs": "263",
+        "risePx": "51.2",
+        "farPx": "2.5",
+        "ok": true
+      },
+      {
+        "case": "lift",
+        "hz": 8,
+        "side": "R",
+        "amp": 0.05,
+        "gestures": "R",
+        "delayMs": "313",
+        "risePx": "61.1",
+        "farPx": "2.1",
+        "ok": true
+      },
+      {
+        "case": "lift",
+        "hz": 8,
+        "side": "R",
+        "amp": 0.06,
+        "gestures": "R",
+        "delayMs": "313",
+        "risePx": "65.6",
+        "farPx": "2.5",
+        "ok": true
+      },
+      {
+        "case": "held",
+        "hz": 8,
+        "side": "R",
+        "amp": 0.06,
+        "gestures": "R",
+        "delayMs": "313",
+        "risePx": "65.6",
+        "farPx": "2.5",
+        "ok": true
+      },
+      {
+        "case": "repeat",
+        "hz": 8,
+        "side": "R",
+        "amp": 0.06,
+        "gestures": "R R",
+        "delayMs": "313/360",
+        "risePx": "65.6/64.9",
+        "farPx": "2.5/3.4",
+        "ok": true
+      },
+      {
+        "case": "landing",
+        "hz": 8,
+        "side": "R",
+        "amp": 0.06,
+        "gestures": "R",
+        "delayMs": "363",
+        "risePx": "65.5",
+        "farPx": "3.4",
+        "ok": true
+      },
+      {
+        "case": "quickLanding",
+        "hz": 8,
+        "side": "R",
+        "amp": 0.06,
+        "gestures": "R",
+        "delayMs": "263",
+        "risePx": "57.4",
+        "farPx": "2",
+        "ok": true
+      },
+      {
+        "case": "sing",
+        "hz": 8,
+        "side": "",
+        "gestures": "-",
+        "delayMs": "",
+        "risePx": "",
+        "farPx": "",
+        "ok": true
+      },
+      {
+        "case": "nod",
+        "hz": 8,
+        "side": "",
+        "gestures": "-",
+        "delayMs": "",
+        "risePx": "",
+        "farPx": "",
+        "ok": true
+      },
+      {
+        "case": "sway",
+        "hz": 8,
+        "side": "",
+        "gestures": "-",
+        "delayMs": "",
+        "risePx": "",
+        "farPx": "",
+        "ok": true
+      },
+      {
+        "case": "rock",
+        "hz": 8,
+        "side": "",
+        "gestures": "-",
+        "delayMs": "",
+        "risePx": "",
+        "farPx": "",
+        "ok": true
+      },
+      {
+        "case": "breath",
+        "hz": 8,
+        "side": "",
+        "gestures": "-",
+        "delayMs": "",
+        "risePx": "",
+        "farPx": "",
+        "ok": true
+      },
+      {
+        "case": "inhale",
+        "hz": 8,
+        "side": "",
+        "gestures": "-",
+        "delayMs": "",
+        "risePx": "",
+        "farPx": "",
+        "ok": true
+      },
+      {
+        "case": "tilt",
+        "hz": 8,
+        "side": "",
+        "gestures": "tilt",
+        "delayMs": "",
+        "risePx": "",
+        "farPx": "",
+        "ok": true
+      },
+      {
+        "case": "spike",
+        "hz": 8,
+        "side": "",
+        "gestures": "-",
+        "delayMs": "",
+        "risePx": "",
+        "farPx": "",
+        "ok": true
+      },
+      {
+        "case": "stale",
+        "hz": 8,
+        "side": "",
+        "gestures": "-",
+        "delayMs": "",
+        "risePx": "",
+        "farPx": "",
+        "ok": true
+      },
+      {
+        "case": "uncertain",
+        "hz": 8,
+        "side": "",
+        "gestures": "-",
+        "delayMs": "",
+        "risePx": "",
+        "farPx": "",
+        "ok": true
+      },
+      {
+        "case": "lift",
+        "hz": 12,
+        "side": "L",
+        "amp": 0.05,
+        "gestures": "L",
+        "delayMs": "247",
+        "risePx": "60.3",
+        "farPx": "2.1",
+        "ok": true
+      },
+      {
+        "case": "lift",
+        "hz": 12,
+        "side": "L",
+        "amp": 0.06,
+        "gestures": "L",
+        "delayMs": "247",
+        "risePx": "64.8",
+        "farPx": "2.5",
+        "ok": true
+      },
+      {
+        "case": "held",
+        "hz": 12,
+        "side": "L",
+        "amp": 0.06,
+        "gestures": "L",
+        "delayMs": "247",
+        "risePx": "64.8",
+        "farPx": "2.5",
+        "ok": true
+      },
+      {
+        "case": "repeat",
+        "hz": 12,
+        "side": "L",
+        "amp": 0.06,
+        "gestures": "L L",
+        "delayMs": "247/260",
+        "risePx": "64.8/89.1",
+        "farPx": "2.5/2.5",
+        "ok": true
+      },
+      {
+        "case": "landing",
+        "hz": 12,
+        "side": "L",
+        "amp": 0.06,
+        "gestures": "L",
+        "delayMs": "297",
+        "risePx": "75.6",
+        "farPx": "2.5",
+        "ok": true
+      },
+      {
+        "case": "quickLanding",
+        "hz": 12,
+        "side": "L",
+        "amp": 0.06,
+        "gestures": "L",
+        "delayMs": "197",
+        "risePx": "49.9",
+        "farPx": "2.5",
+        "ok": true
+      },
+      {
+        "case": "lift",
+        "hz": 12,
+        "side": "R",
+        "amp": 0.05,
+        "gestures": "R",
+        "delayMs": "247",
+        "risePx": "61",
+        "farPx": "2.1",
+        "ok": true
+      },
+      {
+        "case": "lift",
+        "hz": 12,
+        "side": "R",
+        "amp": 0.06,
+        "gestures": "R",
+        "delayMs": "247",
+        "risePx": "65.5",
+        "farPx": "2.5",
+        "ok": true
+      },
+      {
+        "case": "held",
+        "hz": 12,
+        "side": "R",
+        "amp": 0.06,
+        "gestures": "R",
+        "delayMs": "247",
+        "risePx": "65.5",
+        "farPx": "2.5",
+        "ok": true
+      },
+      {
+        "case": "repeat",
+        "hz": 12,
+        "side": "R",
+        "amp": 0.06,
+        "gestures": "R R",
+        "delayMs": "247/260",
+        "risePx": "65.5/65.5",
+        "farPx": "2.5/3.4",
+        "ok": true
+      },
+      {
+        "case": "landing",
+        "hz": 12,
+        "side": "R",
+        "amp": 0.06,
+        "gestures": "R",
+        "delayMs": "297",
+        "risePx": "65.6",
+        "farPx": "2.7",
+        "ok": true
+      },
+      {
+        "case": "quickLanding",
+        "hz": 12,
+        "side": "R",
+        "amp": 0.06,
+        "gestures": "R",
+        "delayMs": "197",
+        "risePx": "65.6",
+        "farPx": "0.9",
+        "ok": true
+      },
+      {
+        "case": "sing",
+        "hz": 12,
+        "side": "",
+        "gestures": "-",
+        "delayMs": "",
+        "risePx": "",
+        "farPx": "",
+        "ok": true
+      },
+      {
+        "case": "nod",
+        "hz": 12,
+        "side": "",
+        "gestures": "-",
+        "delayMs": "",
+        "risePx": "",
+        "farPx": "",
+        "ok": true
+      },
+      {
+        "case": "sway",
+        "hz": 12,
+        "side": "",
+        "gestures": "-",
+        "delayMs": "",
+        "risePx": "",
+        "farPx": "",
+        "ok": true
+      },
+      {
+        "case": "rock",
+        "hz": 12,
+        "side": "",
+        "gestures": "-",
+        "delayMs": "",
+        "risePx": "",
+        "farPx": "",
+        "ok": true
+      },
+      {
+        "case": "breath",
+        "hz": 12,
+        "side": "",
+        "gestures": "-",
+        "delayMs": "",
+        "risePx": "",
+        "farPx": "",
+        "ok": true
+      },
+      {
+        "case": "inhale",
+        "hz": 12,
+        "side": "",
+        "gestures": "-",
+        "delayMs": "",
+        "risePx": "",
+        "farPx": "",
+        "ok": true
+      },
+      {
+        "case": "tilt",
+        "hz": 12,
+        "side": "",
+        "gestures": "tilt",
+        "delayMs": "",
+        "risePx": "",
+        "farPx": "",
+        "ok": true
+      },
+      {
+        "case": "spike",
+        "hz": 12,
+        "side": "",
+        "gestures": "-",
+        "delayMs": "",
+        "risePx": "",
+        "farPx": "",
+        "ok": true
+      },
+      {
+        "case": "stale",
+        "hz": 12,
+        "side": "",
+        "gestures": "-",
+        "delayMs": "",
+        "risePx": "",
+        "farPx": "",
+        "ok": true
+      },
+      {
+        "case": "uncertain",
+        "hz": 12,
+        "side": "",
+        "gestures": "-",
+        "delayMs": "",
+        "risePx": "",
+        "farPx": "",
+        "ok": true
+      },
+      {
+        "case": "lift",
+        "hz": 15,
+        "side": "L",
+        "amp": 0.05,
+        "gestures": "L",
+        "delayMs": "213",
+        "risePx": "60.4",
+        "farPx": "2.1",
+        "ok": true
+      },
+      {
+        "case": "lift",
+        "hz": 15,
+        "side": "L",
+        "amp": 0.06,
+        "gestures": "L",
+        "delayMs": "213",
+        "risePx": "64.8",
+        "farPx": "2.5",
+        "ok": true
+      },
+      {
+        "case": "held",
+        "hz": 15,
+        "side": "L",
+        "amp": 0.06,
+        "gestures": "L",
+        "delayMs": "213",
+        "risePx": "64.8",
+        "farPx": "2.5",
+        "ok": true
+      },
+      {
+        "case": "repeat",
+        "hz": 15,
+        "side": "L",
+        "amp": 0.06,
+        "gestures": "L L",
+        "delayMs": "213/227",
+        "risePx": "64.8/89",
+        "farPx": "2.5/2.5",
+        "ok": true
+      },
+      {
+        "case": "landing",
+        "hz": 15,
+        "side": "L",
+        "amp": 0.06,
+        "gestures": "L",
+        "delayMs": "197",
+        "risePx": "75.9",
+        "farPx": "2.5",
+        "ok": true
+      },
+      {
+        "case": "quickLanding",
+        "hz": 15,
+        "side": "L",
+        "amp": 0.06,
+        "gestures": "L",
+        "delayMs": "197",
+        "risePx": "48.3",
+        "farPx": "2.5",
+        "ok": true
+      },
+      {
+        "case": "lift",
+        "hz": 15,
+        "side": "R",
+        "amp": 0.05,
+        "gestures": "R",
+        "delayMs": "213",
+        "risePx": "61.1",
+        "farPx": "2.1",
+        "ok": true
+      },
+      {
+        "case": "lift",
+        "hz": 15,
+        "side": "R",
+        "amp": 0.06,
+        "gestures": "R",
+        "delayMs": "213",
+        "risePx": "65.5",
+        "farPx": "2.5",
+        "ok": true
+      },
+      {
+        "case": "held",
+        "hz": 15,
+        "side": "R",
+        "amp": 0.06,
+        "gestures": "R",
+        "delayMs": "213",
+        "risePx": "65.5",
+        "farPx": "2.5",
+        "ok": true
+      },
+      {
+        "case": "repeat",
+        "hz": 15,
+        "side": "R",
+        "amp": 0.06,
+        "gestures": "R R",
+        "delayMs": "213/227",
+        "risePx": "65.5/65.5",
+        "farPx": "2.5/3.4",
+        "ok": true
+      },
+      {
+        "case": "landing",
+        "hz": 15,
+        "side": "R",
+        "amp": 0.06,
+        "gestures": "R",
+        "delayMs": "197",
+        "risePx": "65.6",
+        "farPx": "0.9",
+        "ok": true
+      },
+      {
+        "case": "quickLanding",
+        "hz": 15,
+        "side": "R",
+        "amp": 0.06,
+        "gestures": "R",
+        "delayMs": "197",
+        "risePx": "63.6",
+        "farPx": "0.9",
+        "ok": true
+      },
+      {
+        "case": "sing",
+        "hz": 15,
+        "side": "",
+        "gestures": "-",
+        "delayMs": "",
+        "risePx": "",
+        "farPx": "",
+        "ok": true
+      },
+      {
+        "case": "nod",
+        "hz": 15,
+        "side": "",
+        "gestures": "-",
+        "delayMs": "",
+        "risePx": "",
+        "farPx": "",
+        "ok": true
+      },
+      {
+        "case": "sway",
+        "hz": 15,
+        "side": "",
+        "gestures": "-",
+        "delayMs": "",
+        "risePx": "",
+        "farPx": "",
+        "ok": true
+      },
+      {
+        "case": "rock",
+        "hz": 15,
+        "side": "",
+        "gestures": "-",
+        "delayMs": "",
+        "risePx": "",
+        "farPx": "",
+        "ok": true
+      },
+      {
+        "case": "breath",
+        "hz": 15,
+        "side": "",
+        "gestures": "-",
+        "delayMs": "",
+        "risePx": "",
+        "farPx": "",
+        "ok": true
+      },
+      {
+        "case": "inhale",
+        "hz": 15,
+        "side": "",
+        "gestures": "-",
+        "delayMs": "",
+        "risePx": "",
+        "farPx": "",
+        "ok": true
+      },
+      {
+        "case": "tilt",
+        "hz": 15,
+        "side": "",
+        "gestures": "tilt",
+        "delayMs": "",
+        "risePx": "",
+        "farPx": "",
+        "ok": true
+      },
+      {
+        "case": "spike",
+        "hz": 15,
+        "side": "",
+        "gestures": "-",
+        "delayMs": "",
+        "risePx": "",
+        "farPx": "",
+        "ok": true
+      },
+      {
+        "case": "stale",
+        "hz": 15,
+        "side": "",
+        "gestures": "-",
+        "delayMs": "",
+        "risePx": "",
+        "farPx": "",
+        "ok": true
+      },
+      {
+        "case": "uncertain",
+        "hz": 15,
+        "side": "",
+        "gestures": "-",
+        "delayMs": "",
+        "risePx": "",
+        "farPx": "",
+        "ok": true
+      }
+    ]
+  }
+}

@@ -1,11 +1,11 @@
 'use strict';
-// PORT=5204 node start.cjs
+// PORT=5205 node start.cjs
 // NODE_PATH="$HOME/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules" node qa/ripple43.cjs
 // Pixel-level check of the production Canvas 2D water layer using only
 // synthetic amplitude and the fixed studio pose. No camera, mic or network.
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
-const origin='http://127.0.0.1:5204';
+const origin='http://127.0.0.1:5205';
 (async()=>{
   const browser=await chromium.launch({
     headless:true,executablePath:process.env.CHROME_PATH||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
