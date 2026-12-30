@@ -1,0 +1,105 @@
+{
+  "build": "50.0.0",
+  "scenario": "Ten simultaneous accounts, ten units each, fixed 30 Hz simulation, no real payments",
+  "playback": [
+    {
+      "version": "43.0.0",
+      "frames": 928,
+      "seconds": 30.933333333333334
+    },
+    {
+      "version": "50.0.0",
+      "frames": 226,
+      "seconds": 7.533333333333333
+    }
+  ],
+  "cards": {
+    "simulatedAccounts": 10,
+    "pngExports": 10,
+    "distinctPNGs": 10,
+    "size": [
+      960,
+      1280
+    ],
+    "samePublicFrame": true,
+    "errors": []
+  },
+  "browserRuns": [
+    {
+      "processor": "Apple M5",
+      "arch": "arm64",
+      "system": "Darwin 25.5.0",
+      "browser": "Chrome 159.0.8154.113 headless",
+      "input": "540x960, 24 fps canvas capture of fixed daylight.webp, periodic synthetic microphone amplitude, real local Pose Lite worker, looping x5",
+      "excludes": "Physical camera, microphone, display latency and human motion accuracy",
+      "result": {
+        "seconds": 60.01,
+        "frames": 1799,
+        "fps": 30,
+        "p95": 33.4,
+        "poseToPaintP95Ms": 112.7,
+        "poseFrames": 695,
+        "inferenceP95": 86.1,
+        "inferences": 698,
+        "weakRatio": 0.003,
+        "events": {
+          "land": 14,
+          "flow": 14,
+          "pause": 4,
+          "done": 13,
+          "send": 13,
+          "sustain": 9
+        },
+        "leanFrames": 0,
+        "stalls": 0,
+        "mode": "camera",
+        "tracker": "pose",
+        "format": "v50",
+        "renderSize": [
+          720,
+          1280
+        ],
+        "adaptive": false
+      },
+      "errors": []
+    },
+    {
+      "processor": "Apple M5",
+      "arch": "arm64",
+      "system": "Darwin 25.5.0",
+      "browser": "Chrome 159.0.8154.113 headless",
+      "input": "540x960, 24 fps canvas capture of fixed daylight.webp, periodic synthetic microphone amplitude, real local Pose Lite worker, looping x5",
+      "excludes": "Physical camera, microphone, display latency and human motion accuracy",
+      "result": {
+        "seconds": 60.03,
+        "frames": 1801,
+        "fps": 30,
+        "p95": 33.4,
+        "poseToPaintP95Ms": 73.9,
+        "poseFrames": 845,
+        "inferenceP95": 51.2,
+        "inferences": 845,
+        "weakRatio": 0,
+        "events": {
+          "land": 14,
+          "flow": 14,
+          "pause": 4,
+          "done": 13,
+          "send": 13,
+          "sustain": 9
+        },
+        "leanFrames": 0,
+        "stalls": 0,
+        "mode": "camera",
+        "tracker": "pose",
+        "format": "v50",
+        "renderSize": [
+          720,
+          1280
+        ],
+        "adaptive": false
+      },
+      "errors": []
+    }
+  ]
+}
