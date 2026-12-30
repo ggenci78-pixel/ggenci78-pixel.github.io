@@ -2,9 +2,9 @@
 
 **浴室门一关，谁都是主唱。**
 
-刷到主播自信地唱起副歌，我一下就想到了站在花洒下的自己。水声一响，平时不敢挑战的高音，也敢放开了唱。那一刻，我想送份礼物告诉主播，「屏幕这边，我也在跟着唱。」
+听主播放声唱副歌，我想起了在花洒下飙高音的自己。送出一颗带名字的泡泡，就像说「这句，我也在唱。」
 
-我把这句话装进一颗带名字的泡泡。主播不用停下演唱，轻轻抬肩就能把它弹起来。唱到重音，肩头的水花又散成一圈水波。
+主播抬肩弹起泡泡，水波随歌声从肩头荡开。
 
 [在线 Demo](https://ggenci78-pixel.github.io/shower-club/?glow=1&auto=1&practice=1&show=voice&tier=5&v=50)　·　[十人同送，三种视角](https://ggenci78-pixel.github.io/shower-club/?trio=1&chorus=1)　·　[雾镜样片](https://ggenci78-pixel.github.io/shower-club/?glow=1&auto=1&practice=1&show=voice&tier=10&v=50)　·　[复盘与核心 Prompt](VIBECODING.md)　·　[测试记录](TESTS.md)
 
