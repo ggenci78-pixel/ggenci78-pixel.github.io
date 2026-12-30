@@ -248,8 +248,31 @@ const resonance=(()=>{
    strip(-.39,1.1,'251,255,255',1-.23*wall);
    jets.set(tone,paper);return paper
  }
- // Each droplet from the shoulder carries a short jet. Its two ends
- // elongate around the same moving centre. Adjacent ticks never join.
+ // The specular lip follows only a moving crest, never the outline.
+ // Interpolate halfway between adjacent samples so it has no corners.
+ // Missing samples (silence, labels, edges) split the path on both sides.
+ const lips=Array.from({length:N},()=>({gain:0,x:0,y:0,light:0}));
+ function drawLips(c,alpha){
+   c.save();c.lineCap='round';
+   for(let i=0;i<N;i++){
+     const v=lips[i];if(v.gain<.028)continue;
+     const prev=lips[(i+N-1)%N],next=lips[(i+1)%N];
+     if(!prev.gain||!next.gain)continue;
+     const a=alpha*v.gain*smooth(0,.14,max(prev.gain,next.gain));
+     if(a<.018)continue;
+     const x0=(prev.x+v.x)/2,y0=(prev.y+v.y)/2;
+     const x1=(v.x+next.x)/2,y1=(v.y+next.y)/2;
+     c.beginPath();c.moveTo(x0,y0);c.quadraticCurveTo(v.x,v.y,x1,y1);
+     // A blue-grey refracted edge on pale walls. On dark hair the same
+     // tapered glint has a broad, very faint ice blue reflection.
+     const w=.53+.93*v.gain;
+     c.globalAlpha=a*(.27+.62*v.light);
+     c.lineWidth=w+1.5;c.strokeStyle=v.light>.26?'#305382':'#7de3ff';c.stroke();
+     c.globalAlpha=a*(1-.32*v.light);
+     c.lineWidth=w;c.strokeStyle='#f6ffff';c.stroke()
+   }
+   c.restore()
+ }
  function wave(c,p,g,k,a,r,wet,voice){
    const t=g.elapsed,q=g.q,hit=q.impact;
    if(!hit||(!wet&&!voice))return;
@@ -271,6 +294,7 @@ const resonance=(()=>{
    c.save();c.lineCap='round';
    for(let i=0;i<N;i++){
      const s=samples[i],{theta,seed:d}=s;
+     const lip=lips[i];lip.gain=0;
      // Travel around both sides of the head. Farther droplets arrive
      // later, even on a loud onset during the initial fall.
      const delta=Math.atan2(sin(theta-angle),cos(theta-angle)),f=abs(delta)/PI;
@@ -319,7 +343,8 @@ const resonance=(()=>{
      const narrow=max(tight,headroom);
      const retreat=10*(1-smooth(-.04,.55,time));
      const bend=P?P.bend:0;
-     const run=1.95*slow+1.45*small+power*(6.7*swell+3.3*surface+4.8*ridge)+15.8*bend;
+     const push=power*(1+.43*(1-power));
+     const run=1.95*slow+1.45*small+push*(7.9*swell+4.6*surface+6.3*ridge)+18.6*bend;
      // In a tight crop let the crest roll along the edge, rather than
      // cutting its tip off or reducing every stroke to the same length.
      const drift=(run>0?1-.53*narrow:1-.31*narrow)*run+3.1*crest-retreat;
@@ -339,17 +364,30 @@ const resonance=(()=>{
      const strand=align*max(voiced,echo*(1-release)*(.42+.33*crest));
      const current=clamp(.53*power+.62*peak+.20*group);
      const mixHeight=(.72+.52*d.a)*(.09+.91*smooth(.04,.47,d.z+.05*group));
-     const h=scale*mixHeight*strand*(1.52+2.36*power+(.45+.55*elongate)*
-             (group*(3.7*echo+10.8*power)+3.5*peak+1.9*glint+2.3*crest));
+     const height=scale*strand*(1.52+3.1*push+(.45+.55*elongate)*
+             (group*(3.7*echo+13.9*push)+4.4*peak+2.5*glint+2.3*crest));
+     const h=height*mixHeight;
      const direction=arc+.074*small+.064*slow+.062*surface+.085*(d.b-.45)
                   +.19*narrow*bend;
      const dx=cos(direction),dy=sin(direction);
      const inner=min(h*(.68+.29*d.b),gap-1,max(0,min(rx-p.rx,ry-(ny<0?roof:p.ry))+spread-4));
      const outer=min(h*(1.08+.20*d.w),gap-1);
      const tx=x+outer*dx,ty=y+outer*dy;
-     const alpha=opacity*clamp(.67+.25*current+.23*group+.15*glint)*smooth(.5,2.25,outer);
+     // Use the coherent part of the wave, independent of individual
+     // bead sizes. Sharp attacks draw a longer lip than a held vowel.
+     if(voiced>.06&&time>.02&&gap>3){
+       const rise=.52*ridge+.24*(.5+.5*surface)+.32*peak+.16*max(0,bend)+.14*(.5+.5*swell);
+       const gain=voiced*visible*smooth(.03,.22,time)*smooth(.33,.84,rise)*(.39+.44*push)*smooth(4,15,gap);
+       // Catch the reflection at the moving tips, outside the dark
+       // refracted part of each jet. Remove uncorrelated droplet jitter.
+       const lift=min(gap-2,height*1.14+3.8*push);
+       const jitter=(d.w-.5)*(2.2+3.6*power);
+       lip.x=x+lift*dx-jitter*nx;lip.y=y+lift*dy-jitter*ny;
+       lip.light=light;lip.gain=gain
+     }
+     const alpha=opacity*clamp(.67+.32*current+.26*group+.15*glint+.12*voiced)*smooth(.5,2.25,outer);
      if(outer>.35&&alpha>.01){
-       const width=.79+.34*current+.32*d.a;
+       const width=.79+.43*current+.32*d.a+.17*voiced;
        c.save();c.globalAlpha=alpha;
        c.translate(tx,ty);c.rotate(direction+PI/2);
        c.drawImage(filament(light),-4*width,0,8*width,outer+inner);
@@ -383,6 +421,7 @@ const resonance=(()=>{
        waveGleam(c,tx,ty,(i*17)%288,sparkle,gap,light)
      }
    }
+   if(voice)drawLips(c,base*a);
    c.restore()
  }
  function paint(c,p,g,labels=null,gain=1){

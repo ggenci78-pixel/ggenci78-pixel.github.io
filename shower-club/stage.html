@@ -9,9 +9,8 @@
 <header class="mast">
  <div class="brand"><i class="brandMark"><b></b><b></b><b></b><b></b><b></b></i>Bubble<span>FM</span><small>浴室歌姬</small></div>
  <nav id="modes" aria-label="选择画面来源">
-  <button id="demo" aria-pressed="true">~Clapperboard~<span>样片互动</span></button>
+  <button id="demo" aria-pressed="true">~Clapperboard~<span>暖房样片</span></button>
   <button id="camera" aria-pressed="false" title="摄像头互动">~Video~<span class="cameraOff">开摄像头</span><span class="cameraOn">关闭镜头</span></button>
-  <button id="file" aria-pressed="false">~Upload~本地视频</button>
  </nav>
  <input id="pick" type="file" accept="video/*" hidden>
  <div class="options">
@@ -120,7 +119,7 @@
  <h4>让泡泡跟着你动</h4>
  <p>点「开摄像头」，让头顶和两肩都入镜。画面就绪后自动预演。循环试镜时可点「停止循环」，也能直接送出新礼物。轻抬一侧肩膀，同侧泡泡会弹起。放下后可再抬。向一侧歪头，亮水珠会绕过发顶向那边滑落。回正后可以再试。</p>
  <h4>让水光和音波跟着声音起伏</h4>
- <p>样片可以模拟音量，开摄像头后模拟停止。换到镜头后请点「开麦试唱」，看到「已开麦」和音量条跳动再试。选 ×5，等水花在肩头散开，轻哼、加重、停声。波峰会从两侧传向发顶，收声时散成水珠。×10 起雾前水纹退场。</p>
+ <p>暖房样片自动模拟音量，开麦后跟随你的声音。切到镜头后模拟停止。换到镜头后请点「开麦试唱」，看到「已开麦」和音量条跳动再试。选 ×5，等水花在肩头散开，轻哼、加重、停声。波峰会从两侧传向发顶，收声时散成水珠。×10 起雾前水纹退场。</p>
  <h4>送一颗，还是送十颗</h4>
  <p>选好数量后点「送出」，模拟观众 Luna 送礼。×1 落肩溅起水花，×3 让两肩互相回应，×5 展开一圈音波。单人送满 10 颗就有自己的留名卡，雾镜会写下送礼人的昵称。点卡片即可保存，不用等特效结束。</p>
  <h4>十个人一起送</h4>
@@ -136,6 +135,7 @@
 <dialog id="lab">
  <div class="row"><h3>设置与测试</h3><button class="x" id="close" data-dismiss aria-label="关闭">~X~</button></div>
  <label class="setting"><span>延时 5 秒送礼<small>留出入镜时间</small></span><input type="checkbox" id="delay"></label>
+ <div class="row setting"><span>本地视频<small>仅在此浏览器中预览</small></span><button id="file" aria-pressed="false">~Upload~选择视频</button></div>
  <label class="setting"><span>播放本地视频原声<small>开麦时自动静音</small></span><input type="checkbox" id="original"></label>
  <label class="setting"><span>录制时保留麦克风声音<small>需先开麦，仅保存到本机。默认录制无声画面。</small></span><input type="checkbox" id="includeMic"></label>
  <label class="setting"><span>直播间评论与点赞<small>画面导出不含直播界面</small></span><input type="checkbox" id="roomEnabled" checked></label>

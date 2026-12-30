@@ -1,0 +1,187 @@
+{
+  "fixture": "daylight.webp, ±30 px horizontal camera pan, 2 cycles in 7 s, 405×720 tracker space, relative to static baseline",
+  "v48": [
+    {
+      "port": 5208,
+      "html": "b4e2d85cbfcb6480",
+      "motionSource": "45ae7af69afc28b2",
+      "browser": "159.0.8154.113",
+      "frames": 292,
+      "lost": 0,
+      "uniquePoseSamples": 132,
+      "stillFrames": 39,
+      "panFrames": 211,
+      "xMeanAbsoluteError": 8.51,
+      "xP95AbsoluteError": 14.59,
+      "stillXDeviation": 0.54,
+      "crownYDeviation": 1.11,
+      "shoulders": 4,
+      "tilts": 0,
+      "events": [
+        {
+          "t": 1.0075999999046328,
+          "x": 29.333333333333332,
+          "side": 1,
+          "cy": 338.40971438258373,
+          "ly": 509.7856875516967,
+          "sy": 497.20752123687646,
+          "rx": 122.91029832603553
+        },
+        {
+          "t": 2.3736999998092654,
+          "x": -26.333333333333332,
+          "side": -1,
+          "cy": 341.7054330390055,
+          "ly": 492.4556714974717,
+          "sy": 504.71106790488614,
+          "rx": 123.60798314212252
+        },
+        {
+          "t": 4.323299999713898,
+          "x": 29,
+          "side": 1,
+          "cy": 340.5165943135989,
+          "ly": 510.52048287630555,
+          "sy": 501.6134370215102,
+          "rx": 123.09029586102245
+        },
+        {
+          "t": 5.9232999997138975,
+          "x": -28,
+          "side": -1,
+          "cy": 343.67280016134015,
+          "ly": 497.4339346306913,
+          "sy": 508.4895512398364,
+          "rx": 124.60305333600175
+        }
+      ]
+    },
+    {
+      "port": 5208,
+      "html": "b4e2d85cbfcb6480",
+      "motionSource": "45ae7af69afc28b2",
+      "browser": "159.0.8154.113",
+      "frames": 292,
+      "lost": 0,
+      "uniquePoseSamples": 143,
+      "stillFrames": 39,
+      "panFrames": 211,
+      "xMeanAbsoluteError": 7.85,
+      "xP95AbsoluteError": 13.13,
+      "stillXDeviation": 0.55,
+      "crownYDeviation": 1.21,
+      "shoulders": 4,
+      "tilts": 0,
+      "events": [
+        {
+          "t": 0.7090000000000001,
+          "x": 28.333333333333332,
+          "side": 1,
+          "cy": 338.7192656133734,
+          "ly": 509.9905871459425,
+          "sy": 497.95195088331803,
+          "rx": 124.74393134063766,
+          "moving": [
+            true,
+            true,
+            true
+          ],
+          "rising": [
+            true,
+            true
+          ]
+        },
+        {
+          "t": 2.6255,
+          "x": -30,
+          "side": -1,
+          "cy": 341.04024795511,
+          "ly": 489.760325375468,
+          "sy": 504.1693695382467,
+          "rx": 123.51301887667303,
+          "moving": [
+            true,
+            true,
+            true
+          ],
+          "rising": [
+            true,
+            true
+          ]
+        },
+        {
+          "t": 4.259799999713898,
+          "x": 29,
+          "side": 1,
+          "cy": 337.68601560246935,
+          "ly": 509.05976250921464,
+          "sy": 496.85960843030165,
+          "rx": 123.93135644441575,
+          "moving": [
+            true,
+            true,
+            true
+          ],
+          "rising": [
+            true,
+            true
+          ]
+        },
+        {
+          "t": 5.858599999904632,
+          "x": -26,
+          "side": -1,
+          "cy": 342.7950327727335,
+          "ly": 499.35062201595986,
+          "sy": 507.188809572056,
+          "rx": 126.74172675856751,
+          "moving": [
+            true,
+            true,
+            true
+          ],
+          "rising": [
+            true,
+            true
+          ]
+        }
+      ]
+    }
+  ],
+  "v49": [
+    {
+      "port": 5209,
+      "html": "e34fcc1f298d81cd",
+      "motionSource": "d9b1cf4641a59698",
+      "browser": "159.0.8154.113",
+      "frames": 292,
+      "lost": 0,
+      "uniquePoseSamples": 140,
+      "stillFrames": 39,
+      "panFrames": 211,
+      "xMeanAbsoluteError": 7.42,
+      "xP95AbsoluteError": 12.33,
+      "stillXDeviation": 0.56,
+      "crownYDeviation": 1.03,
+      "shoulders": 0,
+      "tilts": 0
+    },
+    {
+      "port": 5209,
+      "html": "e34fcc1f298d81cd",
+      "motionSource": "d9b1cf4641a59698",
+      "browser": "159.0.8154.113",
+      "frames": 292,
+      "lost": 0,
+      "uniquePoseSamples": 139,
+      "stillFrames": 39,
+      "panFrames": 211,
+      "xMeanAbsoluteError": 7.51,
+      "xP95AbsoluteError": 12.9,
+      "stillXDeviation": 0.53,
+      "crownYDeviation": 1.28,
+      "shoulders": 0,
+      "tilts": 0
+    }
+  ]
+}

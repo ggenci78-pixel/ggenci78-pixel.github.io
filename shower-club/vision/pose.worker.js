@@ -3,10 +3,13 @@
 import { FilesetResolver, PoseLandmarker } from './vision_bundle.mjs';
 
 import { upperEdge } from './silhouette.mjs';
-import { MotionGate } from './motion.mjs';
+import { MotionGate } from './motion.mjs?v=49';
 const gate=new MotionGate();
 const buffer=new OffscreenCanvas(gate.width,gate.height);
 const diff=buffer.getContext('2d',{willReadFrequently:true,alpha:false});
+// Average the 288x512 input before estimating motion. Point sampling
+// makes fine fabric shimmer even when its only movement is sideways.
+diff.imageSmoothingQuality='high';
 let model;
 async function init(){
   try {

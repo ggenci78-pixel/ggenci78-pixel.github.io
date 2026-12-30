@@ -3,7 +3,8 @@
 const $=id=>document.getElementById(id),screen=$('screen'),ctx=screen.getContext('2d',{alpha:false}),photos=[new Image(),new Image(),new Image()],media=new LiveInput(),sounds=new EchoSounds(),game=LiveGift.live(),st=steamState;
 const levelButtons=Array.from(document.querySelectorAll('[data-n]'));
 const sampleParams=new URLSearchParams(location.search);
-const repeatSample=sampleParams.get('auto')==='1'||(location.protocol==='file:'||document.body.hasAttribute('data-studio'))&&!location.search;
+const studioHome=!location.search&&(location.protocol==='file:'||document.body.hasAttribute('data-studio'));
+const repeatSample=sampleParams.get('auto')==='1'||studioHome;
 const glowEntry=repeatSample||sampleParams.get('glow')==='1';
 let restartDelay=0,lastArrival=null;
 // Hands-free camera rehearsal is opt-in and never enters the order ledger.
@@ -237,7 +238,7 @@ function sync(){
  $('meter').style.setProperty('--level',Math.round(100*media.level)+'%');
  const soundSource=media.voice.state==='requesting'?'等待授权':media.mic?'已开麦':media.hasAudio?'视频原声':'未开麦';
  const liveSource=(media.mode==='camera'?'镜头':'视频')+' · '+soundSource;
- set('source',working()?'准备中':film?liveSource:preview||game.demo&&!poster&&game.active?'自动演示':media.mic?'样片 · 已开麦':entry==='playing'&&game.rehearsal==='voice'?'样片 · 模拟音量':'样片互动');
+ set('source',working()?'准备中':film?liveSource:preview||game.demo&&!poster&&game.active?'自动演示':media.mic?'样片 · 已开麦':game.active&&!poster&&game.rehearsal==='voice'?'样片 · 模拟音量':'样片互动');
  if(media.mic)$('voiceOnly').style.setProperty('--level',Math.round(100*level)+'%');
  set('hostName',film?'我':'Mia');document.body.classList.toggle('film',film);
  $('play').classList.toggle('playing',!!playing);
@@ -339,18 +340,18 @@ function still(){
  for(let i=0;i<78;i++)game.step(1/(30*game.speed),pose);
  game.hits=[];poster=true;freeze(true);refresh=true;greeting()
 }
-// Only the labelled still-photo preview drives rehearsed inputs. As soon as
-// a real source, microphone or gift is in use it owns its own signal path.
+// The warm-room sample and a manual gift on the same photograph use
+// the same labelled voice preview. A live input always owns its signal.
 let previewRound=0;
 function previewMode(){
- const mode=sampleParams.get('show')||(!location.search&&document.body.hasAttribute('data-studio')?'voice':'');
+ const mode=sampleParams.get('show')||(studioHome?'voice':'');
  if(['still','shoulder','tilt','voice'].includes(mode))return mode;
  return ['duet','turn'][previewRound++%2]
 }
 function stepRoom(dt){
  game.cameraSession=media.mode==='camera'?media.session:null;
  const mode=game.rehearsal;
- if(entry!=='playing'||real()||media.mic||!mode||mode==='still'){
+ if(real()||media.mic||!mode||mode==='still'||!game.practice){
    game.step(dt,pose,media.level,media.hasAudio);return
  }
  const t=game.elapsed;
@@ -421,7 +422,9 @@ function send({demoRun=false,force=false,fixed=false,restart=false}={}){
  if(force||fixed)pickTier(10);
  const n=demoRun?10:selected,name=fixed?'Luna':sender();
  repeatCamera=false;
- const opt={group:true,direct:!demoRun,eventId:++seq,senderId:guests[0].id,demo:demoRun,practice:!real()&&!demoRun,fixed,rare:force||fixed?true:demoRun?false:undefined,test:force||fixed};
+ const rehearsal=!real()&&!media.mic&&!demoRun&&!force&&!fixed&&
+   sampleParams.get('show')!=='still'?'voice':'';
+ const opt={group:true,direct:!demoRun,rehearsal,eventId:++seq,senderId:guests[0].id,demo:demoRun,practice:!real()&&!demoRun,fixed,rare:force||fixed?true:demoRun?false:undefined,test:force||fixed};
  dropPreview=null;
  const ticket={n,name,opt};
  freeze(false);preview=demoRun;
@@ -479,7 +482,12 @@ function simpleReset(){reset();freeze(false)}
 function clearRound(){simpleReset();$('lab').close();$('orders').close();blink('本轮与队列已清空');sync()}
 $('flush').onclick=$('clearRound').onclick=clearRound;
 $('calibrate').onclick=()=>{setting=!setting;sync()};
-$('demo').onclick=()=>{if(rec)finishRecord();finishSample();media.stop();still();sync()};
+$('demo').onclick=()=>{
+ if(rec)finishRecord();
+ finishSample();media.stop();repeatCamera=false;
+ if(ready&&repeatSample){pose=photoPose();playEntry()}else still();
+ sync()
+};
 async function source(k,file){
  if(working())return;
  if(rec)finishRecord();
@@ -488,14 +496,14 @@ async function source(k,file){
  const success=await opening;
  if(!success){const msg=media.error;if(msg){still();error(msg)}}
  else{
-   repeatCamera=k==='camera'&&(sampleParams.get('practice')==='1'||location.protocol==='file:'&&!location.search);
+   repeatCamera=k==='camera'&&(sampleParams.get('practice')==='1'||studioHome);
    entry='armed';untrackedTime=0;greeting()
  }
  refresh=true;sync()
 }
 $('camera').onclick=()=>{if(media.mode==='camera')$('demo').click();else source('camera')};
 $('quit').onclick=$('demo').onclick;
-$('file').onclick=()=>$('pick').click();
+$('file').onclick=()=>{$('lab').close();$('pick').click()};
 $('pick').onchange=()=>{const file=$('pick').files[0];if(file)source('video',file);$('pick').value=''};
 $('microphone').onclick=async()=>{
  const on=!media.mic;error('');sounds.stop();updateAudio();
@@ -666,7 +674,7 @@ function stats(){return {s:0,ms:[],weak:0,tracked:0,events:{},inference:[],paint
 let windowStats=stats(),low=0,lastSample=-1;
 function finishSample(){
  if(!sample)return;
- reading={...summary(sample),mode:sample.mode,tracker:media.trackerMode,format:'v48',renderSize:[screen.width,screen.height],adaptive:game.lean};
+ reading={...summary(sample),mode:sample.mode,tracker:media.trackerMode,format:'v49',renderSize:[screen.width,screen.height],adaptive:game.lean};
  sample=null;$('report').disabled=false;
  set('testNote',reading.seconds+' 秒 · '+reading.fps+' fps · P95 '+reading.p95+' ms'+(reading.weakRatio==null?' · 静态样片':' · 弱跟随 '+Math.round(reading.weakRatio*100)+'%'));
  blink('测试完成，可在设置里保存数据')
@@ -872,7 +880,7 @@ function setLook(key){
  img=photos[day?2:warmRoom?0:1];
  for(const mode of waterModes)$(mode).disabled=style.key!=='fusion';
  pressed('daySample',day);pressed('warmSample',warmRoom&&!day);
- $('demo').querySelector('span').textContent=day?'白墙样片':'样片互动';
+ $('demo').querySelector('span').textContent=day?'白墙样片':warmRoom?'暖房样片':'蓝紫样片';
  $('warmLook').media=warmRoom?'all':'not all';
  document.documentElement.dataset.look=style.key;
  document.querySelector('meta[name="theme-color"]').content=warmRoom?'#151514':'#11122b';
@@ -958,7 +966,7 @@ function startStudio(){
  }
  ready=true;st.live=true;still();paint(ctx);sync();
  const params=new URLSearchParams(location.search);
- if(params.get('tier')==='5')pickTier(5);
+ if(params.get('tier')==='5'||studioHome)pickTier(5);
  if(params.get('debug')==='1'){$('developer').open=true;$('lab').showModal()}
  // Build the glass grain once between frames, before the first signature.
  const warm=()=>{if(!st.plate)condensation(ctx)};

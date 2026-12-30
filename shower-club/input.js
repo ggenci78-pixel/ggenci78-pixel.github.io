@@ -489,6 +489,47 @@ function landmarksToPose(points){
   return {cx,cy,rx,ry,roll,quality,lx:a.x,ly:a.y,sx:b.x,sy:b.y,leftQuality:a.q,rightQuality:b.q}
 }
 
+// Use independent changes in the silhouette to distinguish actual travel
+// from landmark jitter. A partly cropped profile cannot confirm scale.
+function headBounds(p,roof){
+  if(!roof?.length)return null;
+  const stride=405/roof.length,mid=Math.floor((p.cx-37.5)/stride);
+  const valid=i=>roof[i]>=0&&roof[i]<p.cy-.24*p.ry;
+  if(!valid(mid))return null;
+  const tops=[];
+  for(let j=mid-4;j<=mid+4;j++)if(valid(j))tops.push(roof[j]);
+  if(tops.length<6)return null;
+  tops.sort((a,b)=>a-b);
+  const y=tops[tops.length>>1];
+  let l=mid,r=mid;
+  while(valid(l-1))l--;
+  while(valid(r+1))r++;
+  const radius=(r-l+1)*stride/2;
+  if(!l||r===roof.length-1||radius<p.rx*.56||radius>p.rx*1.5)return {y};
+  return {y,x:37.5+(r+l+1)*stride*.5,radius}
+}
+function trackedAxes(p,old){
+  const fast=[];
+  const a=p.bounds,b=old?.bounds;
+  if(!a||!b||old.quality<.22)return fast;
+  // Confirm direction and magnitude against the mask before relaxing
+  // either smoothing pass. Never extrapolate beyond a measured frame.
+  const agrees=(d,u)=>Math.abs(d)>Math.max(2,.025*p.rx)&&u/d>.32&&u/d<2.6;
+  const dx=a.x-b.x,dy=a.y-b.y;
+  if(agrees(p.cx-old.cx,dx)){
+    fast.push('cx');
+    for(const key of ['lx','sx'])if(agrees(p[key]-old[key],dx))fast.push(key)
+  }
+  // When the presenter walks toward the lens the top also moves up.
+  // In that case keep the eye row on its regular smoothing path.
+  if(agrees(p.rx-old.rx,a.radius-b.radius))fast.push('rx','ry');
+  if(agrees(p.cy-old.cy,dy)&&!fast.includes('ry')){
+    fast.push('cy');
+    for(const key of ['ly','sy'])if(agrees(p[key]-old[key],dy))fast.push(key)
+  }
+  return fast
+}
+
 // Keep hair geometry independent of the eyes, gesture detector and sleeve
 // anchors. Each value is a local vertical scale on the upper half ellipse.
 function crownProfile(p,gray){
@@ -658,7 +699,7 @@ class PoseSession{
     this.frame=document.createElement('canvas');this.frame.width=288;this.frame.height=512;
     this.ctx=this.frame.getContext('2d',{alpha:false});
     if(!this.ctx)throw Error('Canvas unavailable');
-    this.worker=new window.Worker(new URL('./vision/pose.worker.js',document.baseURI),{type:'module',name:'Shower Club · Pose'});
+    this.worker=new window.Worker(new URL('./vision/pose.worker.js?v=49',document.baseURI),{type:'module',name:'Shower Club · Pose'});
     this.worker.onmessage=e=>this.message(e.data);
     this.worker.onerror=e=>{e.preventDefault();this.fail('姿态模型不可用')};
     this.worker.onmessageerror=()=>this.fail('推理消息异常');
@@ -832,13 +873,15 @@ return class LiveInput{
     const jumped=old&&old.quality>0&&(Math.abs(old.roll-p.roll)>.34||
       Math.hypot(old.cx-p.cx,old.cy-p.cy)>old.rx*.72||Math.abs(Math.log(old.rx/p.rx))>.27);
     const fresh=!old||old.quality===0||jumped;
+    p.bounds=headBounds(p,roof);
+    p.fastAxes=fresh?[]:trackedAxes(p,old);
     if(!fresh){
       for(const key of poseKeys){
         const jitter=key==='roll'?.022:p.rx*.028;
         const index=key==='roll'?0:key==='ly'?1:key==='sy'?2:-1;
         const active=index>=0&&p.moving?.[index];
         const slow=key==='rx'||key==='ry';
-        const gain=slow?.22:active?.83:Math.abs(p[key]-old[key])<jitter?.25:.75;
+        const gain=p.fastAxes.includes(key)?(slow?.68:.92):slow?.22:active?.83:Math.abs(p[key]-old[key])<jitter?.25:.75;
         p[key]=old[key]+gain*(p[key]-old[key])
       }
       // Do not interpolate an inferred shoulder into a newly visible seam.
@@ -1102,9 +1145,21 @@ return class LiveInput{
     if(!this.paused||!this.pose)this._measure();
     if(!this.pose)return {...fallback(),sampleId:this.sampleId};
     const k=1-Math.exp(-dt*41);
-    for(const key of poseKeys)this.pose[key]+=(this.goal[key]-this.pose[key])*k;
+    const quick=1-Math.exp(-dt*78);
+    for(const key of poseKeys){
+      const gain=this.goal.fastAxes?.includes(key)?quick:k;
+      this.pose[key]+=(this.goal[key]-this.pose[key])*gain
+    }
     if(this.goal.crown){
       this.pose.crown=this.goal.crown;
+      // The measured profile belongs to the *target* head. Re-project
+      // heights onto the currently drawn axes while moving, so the rain
+      // cannot overshoot the crown as the pose catches up.
+      if(this.goal.fastAxes?.some(k=>k==='cy'||k==='ry')){
+        const offset=this.pose.cy-this.goal.cy;
+        this.pose.crown=this.goal.crown.map((r,i)=>
+          (r*this.goal.ry+offset/Math.sqrt(1-((i-8)/10)**2))/this.pose.ry)
+      }
       this.pose.light=this.goal.light;this.pose.exposure=this.goal.exposure
     }
     return {...this.pose,sampleId:this.sampleId}

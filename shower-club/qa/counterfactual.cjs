@@ -1,5 +1,5 @@
 'use strict';
-// PORT=5208 node start.cjs
+// PORT=5209 node start.cjs
 // NODE_PATH="$HOME/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules" node qa/counterfactual.cjs
 // Optional: --times=1.58,2.05,2.95,4.18 --flat --full
 // All cases share a fixed portrait. The simulated pose and amplitude are
@@ -19,7 +19,7 @@ const base=path.resolve(__dirname,settings.flat?'counterfactual-flat':'counterfa
    const page=await browser.newPage({permissions:[],serviceWorkers:'block'});
    const errors=[];
    page.on('pageerror',e=>errors.push(e.message));
-   await page.route(/^https?:/,route=>new URL(route.request().url()).origin==='http://127.0.0.1:5208'?route.continue():route.abort());
+   await page.route(/^https?:/,route=>new URL(route.request().url()).origin==='http://127.0.0.1:5209'?route.continue():route.abort());
    await page.addInitScript(()=>{
      window.hardwareRequests=0;
      const fail=()=>{window.hardwareRequests++;throw Error('Hardware and pose workers are disabled in this test')};
@@ -27,7 +27,7 @@ const base=path.resolve(__dirname,settings.flat?'counterfactual-flat':'counterfa
      window.Worker=class {constructor(){fail()}};
      window.requestAnimationFrame=()=>0;
    });
-   await page.goto('http://127.0.0.1:5208/?glow=1');
+   await page.goto('http://127.0.0.1:5209/?glow=1');
    await page.waitForFunction(()=>!document.querySelector('#send').disabled,null,{polling:75});
    const result=await page.evaluate(async({requested,flat,full})=>{
      await document.fonts.ready;

@@ -123,7 +123,7 @@ test('pose worker bounds in-flight frames, maps screen side, invalidates loss an
   try{
     assert(await input.camera());
     const w=state.worker;
-    assert.equal(w.url.href,'http://localhost/show/vision/pose.worker.js');
+    assert.equal(w.url.href,'http://localhost/show/vision/pose.worker.js?v=49');
     assert.equal(input.trackerMode,'loading');
     assert.equal(input.step(.03).quality,0);
     w.emit({type:'ready'});assert.equal(input.trackerMode,'pose');

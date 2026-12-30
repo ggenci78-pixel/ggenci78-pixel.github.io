@@ -720,9 +720,8 @@ body:not(.clean) #stage{justify-self:center;max-width:max(220px,calc((100svh - v
 <header class="mast">
  <div class="brand"><i class="brandMark"><b></b><b></b><b></b><b></b><b></b></i>Bubble<span>FM</span><small>浴室歌姬</small></div>
  <nav id="modes" aria-label="选择画面来源">
-  <button id="demo" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m12.296 3.464 3.02 3.956"/><path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3z"/><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="m6.18 5.276 3.1 3.899"/></svg><span>样片互动</span></button>
+  <button id="demo" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m12.296 3.464 3.02 3.956"/><path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3z"/><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="m6.18 5.276 3.1 3.899"/></svg><span>暖房样片</span></button>
   <button id="camera" aria-pressed="false" title="摄像头互动"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg><span class="cameraOff">开摄像头</span><span class="cameraOn">关闭镜头</span></button>
-  <button id="file" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m17 8-5-5-5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></svg>本地视频</button>
  </nav>
  <input id="pick" type="file" accept="video/*" hidden>
  <div class="options">
@@ -901,7 +900,7 @@ body:not(.clean) #stage{justify-self:center;max-width:max(220px,calc((100svh - v
  <h4>让泡泡跟着你动</h4>
  <p>点「开摄像头」，让头顶和两肩都入镜。画面就绪后自动预演。循环试镜时可点「停止循环」，也能直接送出新礼物。轻抬一侧肩膀，同侧泡泡会弹起。放下后可再抬。向一侧歪头，亮水珠会绕过发顶向那边滑落。回正后可以再试。</p>
  <h4>让水光和音波跟着声音起伏</h4>
- <p>样片可以模拟音量，开摄像头后模拟停止。换到镜头后请点「开麦试唱」，看到「已开麦」和音量条跳动再试。选 ×5，等水花在肩头散开，轻哼、加重、停声。波峰会从两侧传向发顶，收声时散成水珠。×10 起雾前水纹退场。</p>
+ <p>暖房样片自动模拟音量，开麦后跟随你的声音。切到镜头后模拟停止。换到镜头后请点「开麦试唱」，看到「已开麦」和音量条跳动再试。选 ×5，等水花在肩头散开，轻哼、加重、停声。波峰会从两侧传向发顶，收声时散成水珠。×10 起雾前水纹退场。</p>
  <h4>送一颗，还是送十颗</h4>
  <p>选好数量后点「送出」，模拟观众 Luna 送礼。×1 落肩溅起水花，×3 让两肩互相回应，×5 展开一圈音波。单人送满 10 颗就有自己的留名卡，雾镜会写下送礼人的昵称。点卡片即可保存，不用等特效结束。</p>
  <h4>十个人一起送</h4>
@@ -917,6 +916,7 @@ body:not(.clean) #stage{justify-self:center;max-width:max(220px,calc((100svh - v
 <dialog id="lab">
  <div class="row"><h3>设置与测试</h3><button class="x" id="close" data-dismiss aria-label="关闭"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>
  <label class="setting"><span>延时 5 秒送礼<small>留出入镜时间</small></span><input type="checkbox" id="delay"></label>
+ <div class="row setting"><span>本地视频<small>仅在此浏览器中预览</small></span><button id="file" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m17 8-5-5-5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></svg>选择视频</button></div>
  <label class="setting"><span>播放本地视频原声<small>开麦时自动静音</small></span><input type="checkbox" id="original"></label>
  <label class="setting"><span>录制时保留麦克风声音<small>需先开麦，仅保存到本机。默认录制无声画面。</small></span><input type="checkbox" id="includeMic"></label>
  <label class="setting"><span>直播间评论与点赞<small>画面导出不含直播界面</small></span><input type="checkbox" id="roomEnabled" checked></label>
@@ -7043,8 +7043,31 @@ const resonance=(()=>{
    strip(-.39,1.1,'251,255,255',1-.23*wall);
    jets.set(tone,paper);return paper
  }
- // Each droplet from the shoulder carries a short jet. Its two ends
- // elongate around the same moving centre. Adjacent ticks never join.
+ // The specular lip follows only a moving crest, never the outline.
+ // Interpolate halfway between adjacent samples so it has no corners.
+ // Missing samples (silence, labels, edges) split the path on both sides.
+ const lips=Array.from({length:N},()=>({gain:0,x:0,y:0,light:0}));
+ function drawLips(c,alpha){
+   c.save();c.lineCap='round';
+   for(let i=0;i<N;i++){
+     const v=lips[i];if(v.gain<.028)continue;
+     const prev=lips[(i+N-1)%N],next=lips[(i+1)%N];
+     if(!prev.gain||!next.gain)continue;
+     const a=alpha*v.gain*smooth(0,.14,max(prev.gain,next.gain));
+     if(a<.018)continue;
+     const x0=(prev.x+v.x)/2,y0=(prev.y+v.y)/2;
+     const x1=(v.x+next.x)/2,y1=(v.y+next.y)/2;
+     c.beginPath();c.moveTo(x0,y0);c.quadraticCurveTo(v.x,v.y,x1,y1);
+     // A blue-grey refracted edge on pale walls. On dark hair the same
+     // tapered glint has a broad, very faint ice blue reflection.
+     const w=.53+.93*v.gain;
+     c.globalAlpha=a*(.27+.62*v.light);
+     c.lineWidth=w+1.5;c.strokeStyle=v.light>.26?'#305382':'#7de3ff';c.stroke();
+     c.globalAlpha=a*(1-.32*v.light);
+     c.lineWidth=w;c.strokeStyle='#f6ffff';c.stroke()
+   }
+   c.restore()
+ }
  function wave(c,p,g,k,a,r,wet,voice){
    const t=g.elapsed,q=g.q,hit=q.impact;
    if(!hit||(!wet&&!voice))return;
@@ -7066,6 +7089,7 @@ const resonance=(()=>{
    c.save();c.lineCap='round';
    for(let i=0;i<N;i++){
      const s=samples[i],{theta,seed:d}=s;
+     const lip=lips[i];lip.gain=0;
      // Travel around both sides of the head. Farther droplets arrive
      // later, even on a loud onset during the initial fall.
      const delta=Math.atan2(sin(theta-angle),cos(theta-angle)),f=abs(delta)/PI;
@@ -7114,7 +7138,8 @@ const resonance=(()=>{
      const narrow=max(tight,headroom);
      const retreat=10*(1-smooth(-.04,.55,time));
      const bend=P?P.bend:0;
-     const run=1.95*slow+1.45*small+power*(6.7*swell+3.3*surface+4.8*ridge)+15.8*bend;
+     const push=power*(1+.43*(1-power));
+     const run=1.95*slow+1.45*small+push*(7.9*swell+4.6*surface+6.3*ridge)+18.6*bend;
      // In a tight crop let the crest roll along the edge, rather than
      // cutting its tip off or reducing every stroke to the same length.
      const drift=(run>0?1-.53*narrow:1-.31*narrow)*run+3.1*crest-retreat;
@@ -7134,17 +7159,30 @@ const resonance=(()=>{
      const strand=align*max(voiced,echo*(1-release)*(.42+.33*crest));
      const current=clamp(.53*power+.62*peak+.20*group);
      const mixHeight=(.72+.52*d.a)*(.09+.91*smooth(.04,.47,d.z+.05*group));
-     const h=scale*mixHeight*strand*(1.52+2.36*power+(.45+.55*elongate)*
-             (group*(3.7*echo+10.8*power)+3.5*peak+1.9*glint+2.3*crest));
+     const height=scale*strand*(1.52+3.1*push+(.45+.55*elongate)*
+             (group*(3.7*echo+13.9*push)+4.4*peak+2.5*glint+2.3*crest));
+     const h=height*mixHeight;
      const direction=arc+.074*small+.064*slow+.062*surface+.085*(d.b-.45)
                   +.19*narrow*bend;
      const dx=cos(direction),dy=sin(direction);
      const inner=min(h*(.68+.29*d.b),gap-1,max(0,min(rx-p.rx,ry-(ny<0?roof:p.ry))+spread-4));
      const outer=min(h*(1.08+.20*d.w),gap-1);
      const tx=x+outer*dx,ty=y+outer*dy;
-     const alpha=opacity*clamp(.67+.25*current+.23*group+.15*glint)*smooth(.5,2.25,outer);
+     // Use the coherent part of the wave, independent of individual
+     // bead sizes. Sharp attacks draw a longer lip than a held vowel.
+     if(voiced>.06&&time>.02&&gap>3){
+       const rise=.52*ridge+.24*(.5+.5*surface)+.32*peak+.16*max(0,bend)+.14*(.5+.5*swell);
+       const gain=voiced*visible*smooth(.03,.22,time)*smooth(.33,.84,rise)*(.39+.44*push)*smooth(4,15,gap);
+       // Catch the reflection at the moving tips, outside the dark
+       // refracted part of each jet. Remove uncorrelated droplet jitter.
+       const lift=min(gap-2,height*1.14+3.8*push);
+       const jitter=(d.w-.5)*(2.2+3.6*power);
+       lip.x=x+lift*dx-jitter*nx;lip.y=y+lift*dy-jitter*ny;
+       lip.light=light;lip.gain=gain
+     }
+     const alpha=opacity*clamp(.67+.32*current+.26*group+.15*glint+.12*voiced)*smooth(.5,2.25,outer);
      if(outer>.35&&alpha>.01){
-       const width=.79+.34*current+.32*d.a;
+       const width=.79+.43*current+.32*d.a+.17*voiced;
        c.save();c.globalAlpha=alpha;
        c.translate(tx,ty);c.rotate(direction+PI/2);
        c.drawImage(filament(light),-4*width,0,8*width,outer+inner);
@@ -7178,6 +7216,7 @@ const resonance=(()=>{
        waveGleam(c,tx,ty,(i*17)%288,sparkle,gap,light)
      }
    }
+   if(voice)drawLips(c,base*a);
    c.restore()
  }
  function paint(c,p,g,labels=null,gain=1){
@@ -8249,6 +8288,47 @@ function landmarksToPose(points){
   return {cx,cy,rx,ry,roll,quality,lx:a.x,ly:a.y,sx:b.x,sy:b.y,leftQuality:a.q,rightQuality:b.q}
 }
 
+// Use independent changes in the silhouette to distinguish actual travel
+// from landmark jitter. A partly cropped profile cannot confirm scale.
+function headBounds(p,roof){
+  if(!roof?.length)return null;
+  const stride=405/roof.length,mid=Math.floor((p.cx-37.5)/stride);
+  const valid=i=>roof[i]>=0&&roof[i]<p.cy-.24*p.ry;
+  if(!valid(mid))return null;
+  const tops=[];
+  for(let j=mid-4;j<=mid+4;j++)if(valid(j))tops.push(roof[j]);
+  if(tops.length<6)return null;
+  tops.sort((a,b)=>a-b);
+  const y=tops[tops.length>>1];
+  let l=mid,r=mid;
+  while(valid(l-1))l--;
+  while(valid(r+1))r++;
+  const radius=(r-l+1)*stride/2;
+  if(!l||r===roof.length-1||radius<p.rx*.56||radius>p.rx*1.5)return {y};
+  return {y,x:37.5+(r+l+1)*stride*.5,radius}
+}
+function trackedAxes(p,old){
+  const fast=[];
+  const a=p.bounds,b=old?.bounds;
+  if(!a||!b||old.quality<.22)return fast;
+  // Confirm direction and magnitude against the mask before relaxing
+  // either smoothing pass. Never extrapolate beyond a measured frame.
+  const agrees=(d,u)=>Math.abs(d)>Math.max(2,.025*p.rx)&&u/d>.32&&u/d<2.6;
+  const dx=a.x-b.x,dy=a.y-b.y;
+  if(agrees(p.cx-old.cx,dx)){
+    fast.push('cx');
+    for(const key of ['lx','sx'])if(agrees(p[key]-old[key],dx))fast.push(key)
+  }
+  // When the presenter walks toward the lens the top also moves up.
+  // In that case keep the eye row on its regular smoothing path.
+  if(agrees(p.rx-old.rx,a.radius-b.radius))fast.push('rx','ry');
+  if(agrees(p.cy-old.cy,dy)&&!fast.includes('ry')){
+    fast.push('cy');
+    for(const key of ['ly','sy'])if(agrees(p[key]-old[key],dy))fast.push(key)
+  }
+  return fast
+}
+
 // Keep hair geometry independent of the eyes, gesture detector and sleeve
 // anchors. Each value is a local vertical scale on the upper half ellipse.
 function crownProfile(p,gray){
@@ -8418,7 +8498,7 @@ class PoseSession{
     this.frame=document.createElement('canvas');this.frame.width=288;this.frame.height=512;
     this.ctx=this.frame.getContext('2d',{alpha:false});
     if(!this.ctx)throw Error('Canvas unavailable');
-    this.worker=new window.Worker(new URL('./vision/pose.worker.js',document.baseURI),{type:'module',name:'Shower Club · Pose'});
+    this.worker=new window.Worker(new URL('./vision/pose.worker.js?v=49',document.baseURI),{type:'module',name:'Shower Club · Pose'});
     this.worker.onmessage=e=>this.message(e.data);
     this.worker.onerror=e=>{e.preventDefault();this.fail('姿态模型不可用')};
     this.worker.onmessageerror=()=>this.fail('推理消息异常');
@@ -8592,13 +8672,15 @@ return class LiveInput{
     const jumped=old&&old.quality>0&&(Math.abs(old.roll-p.roll)>.34||
       Math.hypot(old.cx-p.cx,old.cy-p.cy)>old.rx*.72||Math.abs(Math.log(old.rx/p.rx))>.27);
     const fresh=!old||old.quality===0||jumped;
+    p.bounds=headBounds(p,roof);
+    p.fastAxes=fresh?[]:trackedAxes(p,old);
     if(!fresh){
       for(const key of poseKeys){
         const jitter=key==='roll'?.022:p.rx*.028;
         const index=key==='roll'?0:key==='ly'?1:key==='sy'?2:-1;
         const active=index>=0&&p.moving?.[index];
         const slow=key==='rx'||key==='ry';
-        const gain=slow?.22:active?.83:Math.abs(p[key]-old[key])<jitter?.25:.75;
+        const gain=p.fastAxes.includes(key)?(slow?.68:.92):slow?.22:active?.83:Math.abs(p[key]-old[key])<jitter?.25:.75;
         p[key]=old[key]+gain*(p[key]-old[key])
       }
       // Do not interpolate an inferred shoulder into a newly visible seam.
@@ -8862,9 +8944,21 @@ return class LiveInput{
     if(!this.paused||!this.pose)this._measure();
     if(!this.pose)return {...fallback(),sampleId:this.sampleId};
     const k=1-Math.exp(-dt*41);
-    for(const key of poseKeys)this.pose[key]+=(this.goal[key]-this.pose[key])*k;
+    const quick=1-Math.exp(-dt*78);
+    for(const key of poseKeys){
+      const gain=this.goal.fastAxes?.includes(key)?quick:k;
+      this.pose[key]+=(this.goal[key]-this.pose[key])*gain
+    }
     if(this.goal.crown){
       this.pose.crown=this.goal.crown;
+      // The measured profile belongs to the *target* head. Re-project
+      // heights onto the currently drawn axes while moving, so the rain
+      // cannot overshoot the crown as the pose catches up.
+      if(this.goal.fastAxes?.some(k=>k==='cy'||k==='ry')){
+        const offset=this.pose.cy-this.goal.cy;
+        this.pose.crown=this.goal.crown.map((r,i)=>
+          (r*this.goal.ry+offset/Math.sqrt(1-((i-8)/10)**2))/this.pose.ry)
+      }
       this.pose.light=this.goal.light;this.pose.exposure=this.goal.exposure
     }
     return {...this.pose,sampleId:this.sampleId}
@@ -8878,7 +8972,8 @@ return class LiveInput{
 const $=id=>document.getElementById(id),screen=$('screen'),ctx=screen.getContext('2d',{alpha:false}),photos=[new Image(),new Image(),new Image()],media=new LiveInput(),sounds=new EchoSounds(),game=LiveGift.live(),st=steamState;
 const levelButtons=Array.from(document.querySelectorAll('[data-n]'));
 const sampleParams=new URLSearchParams(location.search);
-const repeatSample=sampleParams.get('auto')==='1'||(location.protocol==='file:'||document.body.hasAttribute('data-studio'))&&!location.search;
+const studioHome=!location.search&&(location.protocol==='file:'||document.body.hasAttribute('data-studio'));
+const repeatSample=sampleParams.get('auto')==='1'||studioHome;
 const glowEntry=repeatSample||sampleParams.get('glow')==='1';
 let restartDelay=0,lastArrival=null;
 // Hands-free camera rehearsal is opt-in and never enters the order ledger.
@@ -9112,7 +9207,7 @@ function sync(){
  $('meter').style.setProperty('--level',Math.round(100*media.level)+'%');
  const soundSource=media.voice.state==='requesting'?'等待授权':media.mic?'已开麦':media.hasAudio?'视频原声':'未开麦';
  const liveSource=(media.mode==='camera'?'镜头':'视频')+' · '+soundSource;
- set('source',working()?'准备中':film?liveSource:preview||game.demo&&!poster&&game.active?'自动演示':media.mic?'样片 · 已开麦':entry==='playing'&&game.rehearsal==='voice'?'样片 · 模拟音量':'样片互动');
+ set('source',working()?'准备中':film?liveSource:preview||game.demo&&!poster&&game.active?'自动演示':media.mic?'样片 · 已开麦':game.active&&!poster&&game.rehearsal==='voice'?'样片 · 模拟音量':'样片互动');
  if(media.mic)$('voiceOnly').style.setProperty('--level',Math.round(100*level)+'%');
  set('hostName',film?'我':'Mia');document.body.classList.toggle('film',film);
  $('play').classList.toggle('playing',!!playing);
@@ -9214,18 +9309,18 @@ function still(){
  for(let i=0;i<78;i++)game.step(1/(30*game.speed),pose);
  game.hits=[];poster=true;freeze(true);refresh=true;greeting()
 }
-// Only the labelled still-photo preview drives rehearsed inputs. As soon as
-// a real source, microphone or gift is in use it owns its own signal path.
+// The warm-room sample and a manual gift on the same photograph use
+// the same labelled voice preview. A live input always owns its signal.
 let previewRound=0;
 function previewMode(){
- const mode=sampleParams.get('show')||(!location.search&&document.body.hasAttribute('data-studio')?'voice':'');
+ const mode=sampleParams.get('show')||(studioHome?'voice':'');
  if(['still','shoulder','tilt','voice'].includes(mode))return mode;
  return ['duet','turn'][previewRound++%2]
 }
 function stepRoom(dt){
  game.cameraSession=media.mode==='camera'?media.session:null;
  const mode=game.rehearsal;
- if(entry!=='playing'||real()||media.mic||!mode||mode==='still'){
+ if(real()||media.mic||!mode||mode==='still'||!game.practice){
    game.step(dt,pose,media.level,media.hasAudio);return
  }
  const t=game.elapsed;
@@ -9296,7 +9391,9 @@ function send({demoRun=false,force=false,fixed=false,restart=false}={}){
  if(force||fixed)pickTier(10);
  const n=demoRun?10:selected,name=fixed?'Luna':sender();
  repeatCamera=false;
- const opt={group:true,direct:!demoRun,eventId:++seq,senderId:guests[0].id,demo:demoRun,practice:!real()&&!demoRun,fixed,rare:force||fixed?true:demoRun?false:undefined,test:force||fixed};
+ const rehearsal=!real()&&!media.mic&&!demoRun&&!force&&!fixed&&
+   sampleParams.get('show')!=='still'?'voice':'';
+ const opt={group:true,direct:!demoRun,rehearsal,eventId:++seq,senderId:guests[0].id,demo:demoRun,practice:!real()&&!demoRun,fixed,rare:force||fixed?true:demoRun?false:undefined,test:force||fixed};
  dropPreview=null;
  const ticket={n,name,opt};
  freeze(false);preview=demoRun;
@@ -9354,7 +9451,12 @@ function simpleReset(){reset();freeze(false)}
 function clearRound(){simpleReset();$('lab').close();$('orders').close();blink('本轮与队列已清空');sync()}
 $('flush').onclick=$('clearRound').onclick=clearRound;
 $('calibrate').onclick=()=>{setting=!setting;sync()};
-$('demo').onclick=()=>{if(rec)finishRecord();finishSample();media.stop();still();sync()};
+$('demo').onclick=()=>{
+ if(rec)finishRecord();
+ finishSample();media.stop();repeatCamera=false;
+ if(ready&&repeatSample){pose=photoPose();playEntry()}else still();
+ sync()
+};
 async function source(k,file){
  if(working())return;
  if(rec)finishRecord();
@@ -9363,14 +9465,14 @@ async function source(k,file){
  const success=await opening;
  if(!success){const msg=media.error;if(msg){still();error(msg)}}
  else{
-   repeatCamera=k==='camera'&&(sampleParams.get('practice')==='1'||location.protocol==='file:'&&!location.search);
+   repeatCamera=k==='camera'&&(sampleParams.get('practice')==='1'||studioHome);
    entry='armed';untrackedTime=0;greeting()
  }
  refresh=true;sync()
 }
 $('camera').onclick=()=>{if(media.mode==='camera')$('demo').click();else source('camera')};
 $('quit').onclick=$('demo').onclick;
-$('file').onclick=()=>$('pick').click();
+$('file').onclick=()=>{$('lab').close();$('pick').click()};
 $('pick').onchange=()=>{const file=$('pick').files[0];if(file)source('video',file);$('pick').value=''};
 $('microphone').onclick=async()=>{
  const on=!media.mic;error('');sounds.stop();updateAudio();
@@ -9541,7 +9643,7 @@ function stats(){return {s:0,ms:[],weak:0,tracked:0,events:{},inference:[],paint
 let windowStats=stats(),low=0,lastSample=-1;
 function finishSample(){
  if(!sample)return;
- reading={...summary(sample),mode:sample.mode,tracker:media.trackerMode,format:'v48',renderSize:[screen.width,screen.height],adaptive:game.lean};
+ reading={...summary(sample),mode:sample.mode,tracker:media.trackerMode,format:'v49',renderSize:[screen.width,screen.height],adaptive:game.lean};
  sample=null;$('report').disabled=false;
  set('testNote',reading.seconds+' 秒 · '+reading.fps+' fps · P95 '+reading.p95+' ms'+(reading.weakRatio==null?' · 静态样片':' · 弱跟随 '+Math.round(reading.weakRatio*100)+'%'));
  blink('测试完成，可在设置里保存数据')
@@ -9974,7 +10076,7 @@ function setLook(key){
  img=photos[day?2:warmRoom?0:1];
  for(const mode of waterModes)$(mode).disabled=style.key!=='fusion';
  pressed('daySample',day);pressed('warmSample',warmRoom&&!day);
- $('demo').querySelector('span').textContent=day?'白墙样片':'样片互动';
+ $('demo').querySelector('span').textContent=day?'白墙样片':warmRoom?'暖房样片':'蓝紫样片';
  $('warmLook').media=warmRoom?'all':'not all';
  document.documentElement.dataset.look=style.key;
  document.querySelector('meta[name="theme-color"]').content=warmRoom?'#151514':'#11122b';
@@ -10060,7 +10162,7 @@ function startStudio(){
  }
  ready=true;st.live=true;still();paint(ctx);sync();
  const params=new URLSearchParams(location.search);
- if(params.get('tier')==='5')pickTier(5);
+ if(params.get('tier')==='5'||studioHome)pickTier(5);
  if(params.get('debug')==='1'){$('developer').open=true;$('lab').showModal()}
  // Build the glass grain once between frames, before the first signature.
  const warm=()=>{if(!st.plate)condensation(ctx)};

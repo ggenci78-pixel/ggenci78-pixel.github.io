@@ -17,7 +17,7 @@ function include(name,type){
  assets[name]=[type,gzipSync(buf,{level:9}).toString('base64')]
 }
 let worker=read('vision/pose.worker.js').toString();
-worker=worker.replace(/import\s*(\{[^}]*\})\s*from\s*['"]\.\/([a-zA-Z0-9_.-]+\.mjs)['"];?/g,(_,list,name)=>{
+worker=worker.replace(/import\s*(\{[^}]*\})\s*from\s*['"]\.\/([a-zA-Z0-9_.-]+\.mjs)(?:\?v=\d+)?['"];?/g,(_,list,name)=>{
  include(name,'text/javascript');return 'const '+list+'=await import(localAsset['+JSON.stringify(name)+']);'
 });
 const loader='wasm/vision_wasm_module_internal.js',wasm='wasm/vision_wasm_module_internal.wasm',task='pose_landmarker_lite.task';
@@ -45,7 +45,7 @@ const escape=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>',
 const tag='<pre id="thirdPartyLicenses" hidden>'+escape(licenses)+'</pre>\n<script type="text/plain" id="poseOffline">'+boot+'</script>\n';
 let html=read('index.html').toString();
 html=sub(html,/<\/body>/g,tag+'</body>');
-html=sub(html,/new URL\(['"]\.\/vision\/pose\.worker\.js['"],\s*document\.baseURI\)/g,'offlinePoseURL()');
+html=sub(html,/new URL\(['"]\.\/vision\/pose\.worker\.js(?:\?v=\d+)?['"],\s*document\.baseURI\)/g,'offlinePoseURL()');
 html=sub(html,/new window\.Worker\(offlinePoseURL\(\),\{type:'module'/g,"new window.Worker(offlinePoseURL(),{type:'classic'");
 html=sub(html,/class PoseSession\s*\{/g,`let embeddedPoseURL;
 function offlinePoseURL(){
