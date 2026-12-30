@@ -8127,7 +8127,10 @@ class PoseSession{
     this.worker.onmessage=e=>this.message(e.data);
     this.worker.onerror=e=>{e.preventDefault();this.fail('姿态模型不可用')};
     this.worker.onmessageerror=()=>this.fail('推理消息异常');
-    this.timer=setTimeout(()=>this.fail('姿态模型加载超时'),15000)
+    // Download budget is independent of the first gift. On a cold HTTPS
+    // visit the camera can already follow motion with the lightweight path.
+    this.warmUntil=input.clock+.36;
+    this.timer=setTimeout(()=>this.fail('姿态模型加载超时'),90000)
   }
   fail(note){
     if(this.input.session===this)this.input._useLocal(note)
@@ -8136,6 +8139,12 @@ class PoseSession{
     if(this.input.session!==this)return;
     if(data.type==='ready'){
       clearTimeout(this.timer);
+      if(this.input.trackerMode==='local'){
+        // Keep the last bounds, discard confidence and the local neutral
+        // sample. Switching estimators must never count as a shrug.
+        this.input._acceptPose(null);
+        this.input.track.reset();this.input.weakFor=0
+      }
       this.input.trackerMode='pose';this.input.trackerNote='Pose Lite · 本地推理';
       return
     }
@@ -8239,6 +8248,7 @@ return class LiveInput{
     if(this.mode==='demo')return '演示画面';
     if(this.paused)return '画面已暂停';
     if(this.trackerMode==='loading')return '正在载入姿态模型…';
+    if(this.trackerMode==='local'&&this.session)return '轻量跟随 · 正在加载头肩模型';
     if(!this.pose)return '正在定位头肩…';
     if(this.quality<.22&&this.trackerMode==='pose')return '请正对镜头，露出头肩';
     if(this.quality<.22)return '跟随较弱，点脸部中心校准';
@@ -8267,7 +8277,9 @@ return class LiveInput{
     }catch{this._useLocal('浏览器未能启动姿态模型')}
   }
   _useLocal(note){
-    this.session?.close();this.session=null;this._reset();
+    const keep=this.trackerMode==='local';
+    this.session?.close();this.session=null;
+    if(!keep)this._reset();
     this.trackerMode='local';this.inferenceMs=0;this.trackerNote=note
   }
   _acceptPose(raw,gray,roof){
@@ -8500,7 +8512,10 @@ return class LiveInput{
   _measure(){
     const v=this.video;
     if(v.currentTime+.04<this.frameTime&&!this.manual)this._reset();
-    if(this.session){
+    if(this.session&&this.trackerMode==='loading'&&this.clock>=this.session.warmUntil){
+      this.trackerMode='local';this.trackerNote='轻量跟随 · 正在加载头肩模型'
+    }
+    if(this.session&&this.trackerMode!=='local'){
       this.frameTime=v.currentTime;this.session.sample();return
     }
     const frame=this._frameNumber();

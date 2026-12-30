@@ -302,3 +302,33 @@ test('only one missing inference on a nearly identical frame can be bridged',asy
  img.fill(0);g.read(img,[],320);assert.equal(g.unchanged,false);
  g.read(img,landmarks(),400);g.read(img,[],650);assert.equal(g.unchanged,false)
 });
+
+test('slow network starts lightweight tracking and upgrades the same camera after a late ready',async()=>{
+ const {input,state}=testBed(true),cam=stream();state.stream=()=>cam;
+ try{
+   assert(await input.camera());const w=state.worker;
+   for(let i=0;i<10;i++){input.video.currentTime+=.05;input.step(.05)}
+   assert.equal(input.trackerMode,'local');assert(input.track.gray);
+   assert(!w.terminated);assert.equal(w.sent.length,0);
+   assert.equal(state.requests.length,1);
+   w.emit({type:'ready'});assert.equal(input.trackerMode,'pose');
+   assert.equal(input.quality,0);
+   input.video.currentTime+=.05;input.step(.05);await Promise.resolve();
+   assert.equal(w.sent.length,1);
+   w.emit({type:'pose',id:w.sent[0].id,points:landmarks(),ms:17});
+   assert(input.quality>.9);assert.equal(state.requests.length,1);
+   assert(!cam.track.stopped);input.stop();assert(w.terminated&&cam.track.stopped)
+ }finally{input.dispose()}
+});
+
+test('cancelling a slow camera preparation cannot resurrect tracking or acquire another stream',async()=>{
+ const {input,state}=testBed(true),cam=stream();state.stream=()=>cam;
+ try{
+   assert(await input.camera());const w=state.worker;
+   for(let i=0;i<4;i++){input.video.currentTime+=.12;input.step(.12)}
+   assert.equal(input.trackerMode,'local');
+   input.stop();w.emit({type:'ready'});
+   assert.equal(input.trackerMode,'off');assert.equal(input.session,null);
+   assert.equal(state.requests.length,1);assert(w.terminated&&cam.track.stopped)
+ }finally{input.dispose()}
+});
