@@ -90,9 +90,9 @@ body:not(.clean) #stage{justify-self:center;max-width:max(220px,calc((100svh - v
 .cardBadge span{display:grid;gap:3px;line-height:1.17}.cardBadge b{font-size:13px;color:#fff8f4;max-width:37vw;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
 .cardBadge small{font-weight:500;color:#e4e6ff;font-size:11px;letter-spacing:.3px}
 .cardBadge svg{width:14px;transform:rotate(-90deg);color:#e6e4ff}
-.mistThumb{display:grid;place-items:center;position:relative;width:33px;height:43px;border-radius:5px;background:radial-gradient(ellipse at 10% 25%,#c0ffff,transparent 52%),radial-gradient(ellipse at 93% 78%,#ffcceb,transparent 60%),linear-gradient(135deg,#b4cdff,#fafaff 53%,#92bdf6);color:#34456c;font:italic bold 11px 'Songti SC',Georgia,serif;box-shadow:inset 0 0 0 1px #fff6,0 2px 5px #06091d42;transform:rotate(-7deg)}
-.mistThumb:after,.mistThumb:before{content:"";position:absolute;width:6px;height:6px;top:4px;left:5px;border-radius:100%;border:1px solid #fffc;border-right-color:#8ab0ff}
-.mistThumb:after{top:auto;left:auto;right:4px;bottom:4px;width:8px;height:8px}
+.mistThumb{display:grid;place-items:center;position:relative;width:33px;height:43px;border-radius:5px;background:radial-gradient(ellipse at 8% 24%,#9fdcec,transparent 60%),radial-gradient(ellipse at 89% 69%,#ffd4baa8,transparent 41%),linear-gradient(177deg,#e9d8f4 8%,#daecff 46%,#95a4c5 77%,#506688);color:#34456c;font:italic bold 11px 'Songti SC',Georgia,serif;box-shadow:inset 0 0 0 1px #fff6,0 2px 5px #06091d42;transform:rotate(-7deg)}
+.mistThumb:after,.mistThumb:before{content:"";position:absolute;width:3px;height:4px;top:4px;left:5px;border-radius:100%;background:radial-gradient(circle at 29% 25%,white 10%,transparent 24%),linear-gradient(#526b9b,#c8f8ff);box-shadow:1px 1px 1px #fff9,0 -3px 1px -1px #6280aa60,4px -2px 0 -1px #efefff}
+.mistThumb:after{top:auto;left:auto;right:6px;bottom:5px;width:4px;height:5px;}
 #trioCard:not([hidden])+.myReceipt,body.clean #ownCard,.inking #ownCard,#ownCard:not([hidden])~.room #comments{display:none}
 #ownCard{bottom:12%;left:4%;transform-origin:left bottom}
 #cardDialog{width:min(405px,94vw,calc((100svh - 150px)*.75 + 42px));max-height:95svh;padding:18px 20px;border:1px solid #e8efff42;border-radius:25px;background:linear-gradient(150deg,#292941,#171829);color:#fff}

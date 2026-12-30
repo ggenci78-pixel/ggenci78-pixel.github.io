@@ -87,7 +87,7 @@ function showCard(card){
  paintKeepsake(canvas,card,$('icon'));
  canvas.setAttribute('aria-label',card.name+'的雾镜留名卡');
  set('cardTitle',card.name+' 的留名卡');
- set('cardNote',card.collective?'个人卡只写你的名字，公共雾镜会留下本轮所有达标者的昵称。':'这张卡只留你的昵称和送礼时间，不含直播画面。');
+ set('cardNote',card.collective?'雾镜上有大家的名字，这张卡只留你的。':'卡片保留雾镜上的昵称和送礼时间，不含直播画面。');
  $('cardDialog').showModal()
 }
 const roundCards=new Set();
