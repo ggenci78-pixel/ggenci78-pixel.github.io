@@ -31,6 +31,11 @@ function crownRadius(p,u){
 // On a bright wall the dark side of a drop is as important as the
 // sunlit side. In shadow leave just a fine silver reflection. The
 // gradient follows the measured light, never a fixed band of hue.
+function localExposure(map,x,y){
+  const u=clamp(x/15-.5,0,31),v=clamp(y/15-.5,0,47);
+  const i=min(30,floor(u)),j=min(46,floor(v)),k=32*j+i;
+  return mix(mix(map[k],map[k+1],u-i),mix(map[k+32],map[k+33],u-i),v-j)
+}
 function waterInk(c,p){
   const fusion=typeof iridescentGlass!=='undefined'&&iridescentGlass&&warmRoom;
   if(!fusion&&!p.light)return null;
@@ -38,7 +43,8 @@ function waterInk(c,p){
   const light=max(left,top,right);
   // A dark room needs only the room's white pin lights. Skip both
   // gradients and the refraction pass when there is no wall glare.
-  if(light<=.02)return fusion?{shine:'#fff',light:0,fusion,at:()=>0}:null;
+  if(light<=.02)return fusion?{shine:'#fff',light:0,fusion,
+    at:(x,y)=>p.exposure&&Number.isFinite(y)?localExposure(p.exposure,x,y):0}:null;
   const ramp=()=>c.createLinearGradient(p.cx-p.rx*1.2,0,p.cx+p.rx*1.2,0);
   const shade=ramp(),shine=ramp();
   function brightness(u){
@@ -54,7 +60,8 @@ function waterInk(c,p){
     shine.addColorStop(u,'rgba(249,253,255,'+(1-.51*wall)+')')
   }
   return {shade,shine,light,fusion,
-    at:x=>brightness(clamp(.5+(x-p.cx)/(2.4*p.rx)))}
+    at:(x,y)=>p.exposure&&Number.isFinite(y)?localExposure(p.exposure,x,y):
+      brightness(clamp(.5+(x-p.cx)/(2.4*p.rx)))}
 }
 function strokeWater(c,ink,spray=false){
   if(!ink){c.stroke();return}
@@ -70,7 +77,7 @@ function strokeWater(c,ink,spray=false){
 function rippleLight(c,ink,x,y,r,power,warm){
   if(r<.2||power<.02)return;
   c.save();c.globalAlpha*=power;
-  const wall=ink.at(x);
+  const wall=ink.at(x,y);
   if(wall>.02)lightPool(c,x+.23*r,y+.36*r,r*3.35,warm?'#aa99cf':'#6fa5ce',.37*wall,.82);
   lightPool(c,x,y,r*3.2,warm?'#ffe2cc':'#b2f1ff',.52-.24*wall,.87);
   lightPool(c,x,y,r*1.1,'#ffffff',.82);
@@ -385,6 +392,26 @@ class DotShower{
         if(b.seconds>b.life)continue
       }
       if(b.mode!==4&&(b.age>8.9||b.x< -12||b.x>492||b.y>724))continue;
+      // Keep a short, sparse history of the actual liquid path. Store
+      // head-relative positions so a pan doesn't pull trails across a face.
+      if((b.mode===2||b.mode===3||b.mode===7)&&(b.seed*193.19)%1>.885){
+        // A fraction of the water stays on the outer locks as a thin
+        // film. Let the film meet its parent drop again before impact.
+        // Keep the collision path intact and never slide over the brow.
+        const u=abs(b.x-p.cx)/p.rx;
+        const edge=side.hairY;
+        const wet=smooth(.56,.93,u)*(1-smooth(min(p.cy+.23*p.ry,edge-38*k),edge-7*k,b.y));
+        const inset=min(max(0,u-.91)*p.rx,k*(6+10*((b.seed*17.43)%1)));
+        const slip=b.mode===7?0:wet*inset;
+        b.film=b.mode===7?0:mix(b.film||0,slip,1-exp(-dt*27));
+        b.fx=b.x-side.s*min(b.film,max(0,u-.91)*p.rx);
+        const track=b.track??=new Float32Array(18);
+        if((b.steps=(b.steps||0)+1)%2===1){
+          track.copyWithin(2,0,16);
+          track[0]=(b.fx-p.cx)/p.rx;track[1]=(b.y-p.cy)/p.ry;
+          b.npts=min(9,(b.npts||0)+1)
+        }
+      }else if(b.track)b.npts=0;
       this.particles[write++]=b
     }
     this.particles.length=write;this.clock+=dt

@@ -318,8 +318,9 @@ const tide=(()=>{
    if(!idle&&(p.sampleId==null||p.quality>=.22)){
      // Gesture water has its own lifetime, including the mirror phase.
      if(hit){
-       impact(c,p,hit,dt,gain,wall,lean);
-       if(g.tier===3&&!g.ensemble)duetEcho(c,p,g,labels,hit,dt,gain,wall,lean);
+       const sleeve=p.exposure?localExposure(p.exposure,hit.x,hit.y):wall;
+       impact(c,p,hit,dt,gain,sleeve,lean);
+       if(g.tier===3&&!g.ensemble)duetEcho(c,p,g,labels,hit,dt,gain,sleeve,lean);
      }
    }
    c.restore()

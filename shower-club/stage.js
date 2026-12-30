@@ -658,7 +658,7 @@ function stats(){return {s:0,ms:[],weak:0,tracked:0,events:{},inference:[],paint
 let windowStats=stats(),low=0,lastSample=-1;
 function finishSample(){
  if(!sample)return;
- reading={...summary(sample),mode:sample.mode,tracker:media.trackerMode,format:'v45',renderSize:[screen.width,screen.height],adaptive:game.lean};
+ reading={...summary(sample),mode:sample.mode,tracker:media.trackerMode,format:'v46',renderSize:[screen.width,screen.height],adaptive:game.lean};
  sample=null;$('report').disabled=false;
  set('testNote',reading.seconds+' 秒 · '+reading.fps+' fps · P95 '+reading.p95+' ms'+(reading.weakRatio==null?' · 静态样片':' · 弱跟随 '+Math.round(reading.weakRatio*100)+'%'));
  blink('测试完成，可在设置里保存数据')
@@ -928,8 +928,17 @@ const waterModes=['plainWater','starWater','softWater','naturalWater'];
 for(const id of waterModes)$(id).onclick=()=>chooseSparkle(id);
 function startStudio(){
  // Measure once, before any camera or video can start tracking.
+ const close=sampleParams.get('close')==='1',z=close?1.3:1,cy=close?302:344;
+ if(close){
+   // Tight framing for the white-wall fixture only. Keep the same pose
+   // and exposure estimation as a normal sample. Never zoom live video.
+   const crop=document.createElement('canvas');crop.width=810;crop.height=1440;
+   const pen=crop.getContext('2d');pen.scale(2,2);
+   pen.drawImage(photos[2],202.5*(1-z),cy-344*z,405*z,720*z);
+   photos[2]=crop
+ }
  dayPose=media.sampleSurface(photos[2],{
-   cx:240,cy:344,rx:112,ry:125,lx:85,ly:490,sx:395,sy:493,quality:1,roll:0
+   cx:240,cy,rx:112*z,ry:125*z,lx:240-155*z,ly:cy+146*z,sx:240+155*z,sy:cy+149*z,quality:1,roll:0
  });
  chooseSparkle(new URLSearchParams(location.search).get('tide')==='0'?'softWater':'naturalWater');
  choosePair(new URLSearchParams(location.search).get('pair')!=='0');

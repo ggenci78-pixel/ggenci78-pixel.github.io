@@ -157,14 +157,18 @@ function fallLines(c,p,water,labels,alpha){
  const ink=waterInk(c,p),glints=water.glints,t=water.clock;
  const shimmer=ink?.fusion,lit=shimmer&&sparkleEnabled,waterLight=lit&&naturalGleam;
  const vocal=vocalLight(water.vocal),breath=vocal?.breath||0,attack=vocal?.attack||0;
+ const glass=waterLight&&c.drawImage&&typeof document!=='undefined';
+ const rainOpacity=c.globalAlpha*alpha;
+ if(glass)c.save();
  for(const group of sizes)group.length=0;
  glints.length=0;
  for(const b of water.particles){
-   if(b.y< -4||b.y>724||b.x<33||b.x>447)continue;
+   let x=glass&&b.npts>=2?b.fx:b.x,y=b.y;
+   if(y< -4||y>724||x<33||x>447)continue;
    let tail=b.mode===5?1-smooth(.61,1,b.seconds/b.life):1;
    for(const tag of labels){
-     if(abs(b.x-tag.x)>tag.r+9||abs(b.y-tag.y)>tag.r+9)continue;
-     tail*=smooth(1.8,5,Math.hypot(b.x-tag.x,b.y-tag.y)-tag.r)
+     if(abs(x-tag.x)>tag.r+9||abs(y-tag.y)>tag.r+9)continue;
+     tail*=smooth(1.8,5,Math.hypot(x-tag.x,y-tag.y)-tag.r)
    }
    if(tail<.2)continue;
    const contact=b.mode===4?.78:b.mode===5?.83:1;
@@ -172,7 +176,6 @@ function fallLines(c,p,water,labels,alpha){
    // crossing it. Both waves use the simulation clock, including on seek.
    const u=(b.x-p.cx)/p.rx,v=b.y/p.ry;
    const crest=shimmer?.5+.5*sin(6.8*u+2.7*v-3.25*t+1.5*cos(4.1*v-1.8*t)):0;
-   let x=b.x,y=b.y;
    // Vary the length and exposure of individual trails. Approach the
    // measured points of contact continuously, without touching physics.
    const speck=waterLight?(b.seed*791.31)%1:0;
@@ -192,7 +195,8 @@ function fallLines(c,p,water,labels,alpha){
    const dx=sin(b.angle)*half,dy=cos(b.angle)*half;
    const shape=clamp(floor((b.r-.31)*3.4),0,3);
    const bucket=(waterLight?clamp(floor(.55*shape+1.47*speck+.72*crest),0,3):shimmer?clamp(floor(.57*shape+2.1*crest),0,3):shape)+(b.mode?4:0);
-   sizes[bucket].push(x-dx,y-dy,x+dx,y+dy);
+   if(glass)rainGlass.run(c,b,p,x,y,ink,k,rainOpacity*tail,opening,speck,crest,water.lean);
+   else sizes[bucket].push(x-dx,y-dy,x+dx,y+dy);
    if(waterLight){
      const limit=b.mode?.74:.81;
      const glisten=.24*breath+.76*pulse;
@@ -201,7 +205,7 @@ function fallLines(c,p,water,labels,alpha){
        const tilt=.5+.5*cos(t*(3.4+moment*5.8)+speck*37+u*5+2.1*v);
        const gain=b.seed>limit?1:smooth(0,.08,b.seed-limit+.18*glisten);
        const light=gain*min(1,tilt*tilt*(.42+.58*moment)*(1+.54*breath)+glisten*(.16+.84*moment));
-       if(light>.035)glints.push(x+dx,y+dy,k*(.22+.93*speck)*(b.mode?.72:1)*(1+.26*breath+.43*pulse),light,b.seed,b.mode)
+       if(light>.035)glints.push(glass?x:x+dx,glass?y:y+dy,k*(.22+.93*speck)*(b.mode?.72:1)*(1+.26*breath+.43*pulse),light,b.seed,b.mode)
      }
    }else if(lit&&b.y>0&&b.y<540&&tail>.98&&b.mode!==4){
      const tone=(b.seed*57.91)%1;
@@ -221,6 +225,7 @@ function fallLines(c,p,water,labels,alpha){
      }
    }
  }
+ if(glass)c.restore();
  c.save();c.globalAlpha*=alpha;c.lineCap='round';c.strokeStyle='#fff';
  const opacity=c.globalAlpha;
  for(let j=0;j<sizes.length;j++){
@@ -238,7 +243,7 @@ function fallLines(c,p,water,labels,alpha){
    sheetLight(c,p,ink,t/.75,labels,k,water.lean,vocal);
    for(let i=0;i<glints.length;i+=6){
      const x=glints[i],y=glints[i+1],r=glints[i+2],f=glints[i+3];
-     const z=glints[i+4],spray=glints[i+5],wall=ink.at(x);
+     const z=glints[i+4],spray=glints[i+5],wall=ink.at(x,y);
      reflection(c,x,y,r*(.7+.4*f),f,floor(5*((z*39.7)%1)),(z>.958&&!spray)?1:0,wall);
      if(f>.44&&z>(spray?.86:.91)){
        reflection(c,x,y,min(spray?.46:.38,r*.51),smooth(.44,.96,f),4,2,wall)
@@ -247,7 +252,7 @@ function fallLines(c,p,water,labels,alpha){
  }else if(lit){
    for(let i=0;i<glints.length;i+=8){
      const x=glints[i],y=glints[i+1],r=glints[i+2],f=glints[i+3],z=glints[i+4];
-     const seed=glints[i+5],spray=glints[i+6],twinkle=glints[i+7],wall=ink.at(x);
+     const seed=glints[i+5],spray=glints[i+6],twinkle=glints[i+7],wall=ink.at(x,y);
      const hue=floor(z*4.999),wide=y<p.cy-crownRadius(p,0)-24;
      if(seed>(spray?.88:.73)){
        const soft=seed>.89;
@@ -448,3 +453,96 @@ function whiteSolo(c,p,g){
  if(g.direct)contactLight(c,p,g,note);
  c.restore()
 }
+
+// A water drop has two visible faces. The shaded edge is displaced from
+// the pin light, so neither side cancels the other against a pale wall.
+// These optical samples contain no camera imagery.
+const rainGlass=(()=>{
+ const sheets=new Map();
+ function streak(tone,lavender){
+   const key=tone*2+Number(lavender);
+   if(sheets.has(key))return sheets.get(key);
+   const sprite=document.createElement('canvas');sprite.width=48;sprite.height=128;
+   const m=sprite.getContext('2d'),light=tone/4;
+   m.scale(8,8);m.translate(3,0);
+   const ramp=(color,low,high)=>{
+     const g=m.createLinearGradient(0,0,0,16);
+     for(const [v,a] of [[0,0],[.21,.24],[.58,.75],[.85,1],[.94,.87],[1,0]])
+       g.addColorStop(v,'rgba('+color+','+a*mix(low,high,light)+')');
+     return g
+   };
+   const slash=(x,w,fill)=>{
+     m.fillStyle=fill;m.beginPath();m.moveTo(x-w*.32,0);
+     m.bezierCurveTo(x-w*.33,5,x-w*.29,11,x-w*.39,13.15);
+     m.bezierCurveTo(x-w*.54,15.76,x+w*.54,15.76,x+w*.39,13.15);
+     m.bezierCurveTo(x+w*.30,11,x+w*.33,5,x+w*.32,0);m.closePath();m.fill()
+   };
+   const shadow=lavender?'69,67,122':'32,83,121';
+   slash(.22,3.3,ramp(shadow,.06,.17));
+   slash(.30,1.7,ramp(shadow,.26,.84));
+   slash(-.08,1.56,ramp(lavender?'196,192,255':'132,226,255',.88,.80));
+   slash(-.45,.95,ramp('253,255,255',1,.96));
+   m.fillStyle='#ffffff';m.beginPath();m.ellipse(-.25,13.82,.54,.76,0,0,PI*2);m.fill();
+   sheets.set(key,sprite);return sprite
+ }
+ function run(c,b,p,x,y,ink,k,tail,opening,speck,crest,lean){
+   const wall=ink.at(x,y),mode=b.mode,sliding=mode===2||mode===3||mode===7;
+   const hero=sliding&&b.npts>=2;
+   const light=clamp(.18+.65*speck+.17*crest+.16*opening);
+   if(!mode){
+     // Fine, sparse columns of varying exposure; the denser end leads.
+     const mass=clamp(.64*speck+.36*(b.r-.32)/1.14);
+     const length=k*(5+18*mass**2+2.4*opening)*(1+.08*crest);
+     const width=clamp(k*(.52+.43*mass+.19*wall),.68,1.27);
+     c.globalAlpha=tail*(.26+.74*smooth(.13,.66,speck))*clamp(.22+.70*light+.24*wall);
+     const stamp=streak(Math.round(4*wall),(b.seed*51.8)%1<.34);
+     const edge=y+.36*k;
+     c.drawImage(stamp,x-width*3,edge-.93*length,6*width,length);
+     if(mass>.70){
+        tide.liquid(c,x,edge,k*(.75+mass),.90,wall,b.angle,1.66);
+     }
+     return
+   }
+   // On the crown water gathers into points, not upright dash marks.
+   const pin=mode===1||mode===4;
+   const tone=(b.seed*5.71)%1;
+   c.globalAlpha=tail*(pin?.30:hero?1:.68)*clamp(light+.06+.22*wall);
+   if(hero){
+     const track=b.track;
+     c.save();c.lineCap=c.lineJoin='round';
+     const length=b.npts,alpha=tail*clamp(.57+.37*light+.14*wall);
+     let px=x,py=y;
+     for(let i=0;i<length;i++){
+       const tx=p.cx+track[2*i]*p.rx,ty=p.cy+track[2*i+1]*p.ry;
+       const f=1-i/length;
+       if((tx-px)**2+(ty-py)**2>144*k*k)break;
+       if(i>0||abs(tx-px)+abs(ty-py)>.1){
+         const width=k*(.32+1.06*f)*(.63+.37*b.r);
+         const shade=ink.at(tx,ty);
+         if(shade>.06){
+           c.globalAlpha=alpha*f*shade*.85;c.lineWidth=min(1.92,width+.67);
+           c.strokeStyle=tone<.4?'#534c95':'#18578a';
+           c.beginPath();c.moveTo(px+.48,py+.28);c.lineTo(tx+.48,ty+.28);c.stroke()
+         }
+         c.globalAlpha=alpha*f**.78;
+         c.lineWidth=min(width,1.6);c.strokeStyle=f>.60?'#faffff':tone<.4?'#d5ceff':'#93eaff';
+         c.beginPath();c.moveTo(px,py);c.lineTo(tx,ty);c.stroke()
+       }
+       px=tx;py=ty
+     }
+     c.restore();c.globalAlpha=tail;
+     const size=k*(1.27+1.04*b.r+.43*opening);
+     tide.liquid(c,x,y,size,.98,wall,b.angle,1.33);
+     if(!lean&&crest>.56)reflection(c,x-.38*size,y-.45*size,.29+.28*light,(crest-.56)*1.8,4,0,wall)
+   }else{
+     const radius=k*(.33+b.r*(pin?.49:.62)+.12*opening);
+     if(!lean&&light>.58){
+       tide.liquid(c,x,y,radius,.98,wall,b.angle,sliding?1.84:1.06)
+     }else{
+       c.fillStyle=wall>.48?(tone<.41?'#6067a1':'#226e9c'):'#e2faff';
+       c.beginPath();c.arc(x,y,radius,0,2*PI);c.fill()
+     }
+   }
+ }
+ return {run}
+})();

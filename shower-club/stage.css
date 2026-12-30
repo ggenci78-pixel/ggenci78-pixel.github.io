@@ -63,7 +63,7 @@ h2{font-size:1.6rem;letter-spacing:.16em;font-weight:580}
 #comments p{overflow-wrap:anywhere;animation:arrive .34s ease-out}
 #comments b{color:#b9eeff;margin-right:8px;font-weight:600}#comments p:nth-last-child(2) b{color:#ffd3f7}
 @keyframes arrive{from{transform:translateY(9px);opacity:.2}}
-#heart{pointer-events:auto;display:grid;gap:2px;justify-items:center;padding:9px 7px 7px;font:600 .75rem Helvetica,Arial}
+#heart{margin-left:auto;pointer-events:auto;display:grid;gap:2px;justify-items:center;padding:9px 7px 7px;font:600 .75rem Helvetica,Arial}
 #heart svg{width:21px;height:21px;fill:#ff6589;stroke:#ff6589}
 #viewer .fly{position:absolute;bottom:135px;right:22px;color:#ffbdde;pointer-events:none;animation:floatHeart 1.35s ease-out forwards}
 .fly svg{fill:currentColor} @keyframes floatHeart{to{transform:translate(var(--dx),-140px) rotate(-25deg) scale(1.4);opacity:0}}

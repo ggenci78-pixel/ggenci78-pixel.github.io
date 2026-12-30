@@ -580,6 +580,21 @@ function stageLight(p,gray){
     return t*t*(3-2*t)
   })
 }
+// A coarse exposure map in stage coordinates. Reuse the tracker's gray
+// image; no video readback per particle and no imagery in the renderer.
+function exposureMap(gray,last){
+  if(!gray)return null;
+  const out=new Float32Array(32*48);
+  for(let y=0;y<48;y++)for(let x=0;x<32;x++){
+    const j=32*y+x,i=800*y+5*x;
+    let l=0;
+    for(let k=i;k<i+800;k+=160)l+=gray[k]+gray[k+1]+gray[k+2]+gray[k+3]+gray[k+4];
+    const v=limit((l/25-64)/145,0,1);
+    const value=v*v*(3-2*v);
+    out[j]=!last?value:last[j]+(value-last[j])*(.31+.59*Math.abs(value-last[j]))
+  }
+  return out
+}
 function fitSurface(p,previous,gray,roof){
   const outer=silhouetteProfile(p,gray,roof);
   const crown=outer||crownProfile(p,gray),tone=stageLight(p,gray);
@@ -593,7 +608,8 @@ function fitSurface(p,previous,gray,roof){
     }
     for(let i=0;i<3;i++)tone[i]=previous.light[i]*.77+tone[i]*.23
   }
-  p.crown=crown;p.light=tone
+  p.crown=crown;p.light=tone;
+  p.exposure=exposureMap(gray,previous?.quality>=.22?previous.exposure:null)
 }
 
 // One in-flight frame includes the asynchronous copy. Under load new samples
@@ -1054,7 +1070,7 @@ return class LiveInput{
     for(const key of poseKeys)this.pose[key]+=(this.goal[key]-this.pose[key])*k;
     if(this.goal.crown){
       this.pose.crown=this.goal.crown;
-      this.pose.light=this.goal.light
+      this.pose.light=this.goal.light;this.pose.exposure=this.goal.exposure
     }
     return {...this.pose,sampleId:this.sampleId}
   }

@@ -28,7 +28,7 @@ const resonance=(()=>{
    const edge=new Side(p,s);
    const a=hand?edge.at(.70):edge.arc(.75+.54*amount,12);
    const x=clamp(a.x,VIEW.left+16,VIEW.right-16),y=a.y;
-   const wall=k.ink.at(x);
+   const wall=k.ink.at(x,y);
    if(hand){
      // Narrow jets start on the lifted shoulder, break into three beads,
      // then stay suspended in proportion to the real lift until release.
@@ -67,7 +67,7 @@ const resonance=(()=>{
  function lift(c,p,e,age,k,alpha,quiet){
    if(age<0||age>1.34)return;
    const s=e.dir,x=clamp(e.hit.x,VIEW.left+25,VIEW.right-25),y=e.hit.y;
-   const wall=k.ink.at(x),base=alpha*(.53+.47*e.power)*pulse(age,.055,.19,.47);
+   const wall=k.ink.at(x,y),base=alpha*(.53+.47*e.power)*pulse(age,.055,.19,.47);
    glow(c,x,y-9,58,29,'#95efff',base*.61,e.hit.angle);
    reflection(c,x,y-3,1.5,base,4,2,wall);
    // Once the regular bubble is gone a lift can still answer beside the
@@ -96,7 +96,7 @@ const resonance=(()=>{
      const vy=4*reach*(1-2*f);
      const angle=Math.atan2(sx*s*1.5,vy);
      const stretch=1+min(1.24,abs(vy)/560)*(.47+.58*d.z);
-     liquid(c,px,py,r,a,k.ink.at(px),angle,stretch);
+     liquid(c,px,py,r,a,k.ink.at(px,py),angle,stretch);
      if(big||d.b>.72){
        const spark=a*(.33+.67*pulse(f,.32,.49,.67));
        reflection(c,px-r*.4,py-r*.53,big?1.36:.66,spark,d.h,0,wall);
@@ -117,7 +117,7 @@ const resonance=(()=>{
    const top=max(55,p.cy-crownRadius(p,0)-26);
    const peak=alpha*(.56+.44*e.power)*pulse(age,.03,.38,.78);
    const x=clamp(p.cx+dir*chord,VIEW.left+20,VIEW.right-20);
-   const wall=k.ink.at(x);
+   const wall=k.ink.at(x,p.cy);
    glow(c,x,p.cy,53,142,'#a5daff',.22*peak+.09*alpha*hold,-.14*dir);
    for(let j=0;j<(quiet?19:32);j++){
      const d=drops[j+14],big=j<2;
@@ -135,12 +135,12 @@ const resonance=(()=>{
      const a=alpha*pulse(t,.08,.78,1)*clear(p,px,py,k.labels,k.mist);
      if(a<.01)continue;
      const r=big?(9.65-j*2.2)*(.68+.32*e.power):.55+d.a*d.a*2.3;
-     liquid(c,px,py,r,a,k.ink.at(px));
-     if(big||d.a>.48)reflection(c,px-.46*r,py-.55*r,big?1.47:.66,a,d.h,0,k.ink.at(px));
+     liquid(c,px,py,r,a,k.ink.at(px,py));
+     if(big||d.a>.48)reflection(c,px-.46*r,py-.55*r,big?1.47:.66,a,d.h,0,k.ink.at(px,py));
      if(j===0){
        c.save();c.globalAlpha*=a*.94;c.translate(px,py);giftLens(c,r*1.16,true,sin(7*t));c.restore();
        glow(c,px,py,41,32,'#bcedff',a*.51);
-       reflection(c,px,py,1.28,a,4,2,k.ink.at(px))
+       reflection(c,px,py,1.28,a,4,2,k.ink.at(px,py))
      }
    }
    const settle=alpha*(.49+.39*e.power)*pulse(age-.47+.09*e.power,.13,.25,.55);
@@ -173,7 +173,7 @@ const resonance=(()=>{
          flash=max(flash,beat.value*pulse(sec-beat.at-.25*d.u,.07,.09,.32))
        }
        const alpha=clamp(a*(.19*level+1.16*flash))*clear(p,pos.x,pos.y,k.labels,k.mist);
-       if(alpha>.015)reflection(c,pos.x,pos.y,.55+.73*d.a,alpha,d.h,j%7?0:2,k.ink.at(pos.x))
+       if(alpha>.015)reflection(c,pos.x,pos.y,.55+.73*d.a,alpha,d.h,j%7?0:2,k.ink.at(pos.x,pos.y))
      }
    }
    c.restore()
@@ -225,7 +225,7 @@ const resonance=(()=>{
  // groups adjacent segments by exposure to avoid 300 gradients per frame.
  function rim(c,points,base,wall,lean){
    const m=points.length;
-   const bands=Array.from({length:10},()=>new Path2D());
+   const bands=Array.from({length:14},()=>new Path2D());
    const facets=lean?null:Array.from({length:4},()=>new Path2D());
    for(let i=0;i<m;i++){
      const b=points[i],next=points[(i+1)%m];
@@ -247,34 +247,36 @@ const resonance=(()=>{
        const path=bands[start+j-1];
        path.moveTo(x,y);path.lineTo(X,Y)
      };
-     line(0,4,a*(.75+.25*b.fleck),b.x,b.y,next.x,next.y);
-     line(4,3,a*.86*b.rim**2,b.x2,b.y2,next.x2,next.y2);
-     line(7,3,a*b.flare*.89,b.x3,b.y3,next.x3,next.y3)
+     line(0,8,a*(.85+.15*b.fleck),b.x,b.y,next.x,next.y);
+     line(8,3,a*.86*b.rim**2,b.x2,b.y2,next.x2,next.y2);
+     line(11,3,a*b.flare*.89,b.x3,b.y3,next.x3,next.y3)
    }
    if(facets){
      const tint=c.createLinearGradient(VIEW.left,40,VIEW.right,530);
      tint.addColorStop(0,'#ffefd5');tint.addColorStop(.33,'#9fe9ff');
      tint.addColorStop(.56,'#f4fbff');tint.addColorStop(1,'#ddc7ff');
      for(let i=0;i<4;i++){
-       c.globalAlpha=base*(i+1)*.083;c.fillStyle=tint;c.fill(facets[i])
+       c.globalAlpha=base*(i+1)*.054;c.fillStyle=tint;c.fill(facets[i])
      }
    }
    c.lineCap=c.lineJoin='round';
    for(let j=0;j<bands.length;j++){
-     const pass=j<4?0:j<7?1:2;
-     const gain=pass===0?(j+1)/4:pass===1?(j-3)/3:(j-6)/3;
-     const path=bands[j];
-     const width=pass===0?.58+.74*gain:pass===1?.42+.46*gain:.64+.98*gain;
+     const pass=j<8?0:j<11?1:2;
+     const gain=pass===0?(j+1)/8:pass===1?(j-7)/3:(j-10)/3;
+     const path=bands[j],opacity=base*gain;
      if(pass===0){
-       c.globalAlpha=base*gain*.22;c.strokeStyle=wall.light>.32?'#587594':'#9edfff';
-       c.lineWidth=3.9+2.2*gain;c.stroke(path);
-       c.globalAlpha=base*gain*.41;c.strokeStyle=wall.shade||'#568399';
-       c.lineWidth=2.55;c.stroke(path)
-     }else if(wall.shade){
-       c.globalAlpha=base*gain*.66;c.strokeStyle=wall.shade;c.lineWidth=width+.9;c.stroke(path)
+       // A broad, feathered penumbra, with a tiny displaced reflection.
+       // The dark side of the lens belongs on the wall, not on the hair.
+       c.save();c.translate(.62,.95);
+       c.strokeStyle=wall.light>.32?'#365583':'#b3deff';
+       c.globalAlpha=opacity*.046;c.lineWidth=12;c.stroke(path);
+       c.globalAlpha=opacity*.08;c.lineWidth=6;c.stroke(path);
+       c.globalAlpha=opacity*(wall.light>.32?.23:.10);c.lineWidth=2.7;c.stroke(path);
+       c.restore()
      }
-     c.globalAlpha=base*gain*(pass===1?.77:1);
-     c.lineWidth=width;c.strokeStyle=pass===1?'#ddfaff':pass===2?'#fffdfa':wall.light>.3?'#fbffff':wall.shine;
+     c.globalAlpha=opacity*(pass===1?.56:pass===0?.86:.96);
+     c.lineWidth=pass===0?.68+.43*gain:pass===1?.45+.37*gain:.55+.78*gain;
+     c.strokeStyle=pass===1?'#cbf5ff':pass===2?'#fffdfa':'#f6fdff';
      c.stroke(path)
    }
    c.globalAlpha=base
@@ -286,7 +288,8 @@ const resonance=(()=>{
    const arrival=wet&&air>.16&&end>.005;
    if(!arrival&&!voice)return;
    const cx=p.cx,cy=p.cy-5,wall=k.ink;
-   const up=crownRadius(p,0)+39,down=p.ry+45;
+   const roof=crownRadius(p,0),margin=clamp((cy-roof)*.18,12,32);
+   const up=roof+margin,down=p.ry+48;
    const left=max(p.rx+15,min(p.rx+39,cx-VIEW.left-23));
    const right=max(p.rx+15,min(p.rx+39,VIEW.right-cx-23));
    const angle=hit?Math.atan2((hit.y-cy)/down,(hit.x-cx)/(hit.x<cx?left:right)):0;
@@ -298,7 +301,8 @@ const resonance=(()=>{
    c.save();
    for(let i=0;i<N;i++){
      const s=samples[i],{theta,nx,ny,seed:d}=s;
-     const rx=nx<0?left:right,ry=ny<0?up:down;
+     const rx=nx<0?left:right;
+     const ry=ny<0?mix(up,crownRadius(p,nx)+margin,.45):down;
      const delta=Math.atan2(sin(theta-angle),cos(theta-angle)),f=abs(delta)/PI;
      const birth=.196+.14*f+.114*d.u;
      const settle=.590+.435*f+.115*d.w;
@@ -317,7 +321,7 @@ const resonance=(()=>{
      const capillary=sin(13*theta+.75*small+4.3*t+1.22*slow);
      const glass=.73*slow+.23*small+.04*capillary;
      const travel=sin(tideTime+.47*slow);
-     const drift=damp*(2.35*glass+4.1*swell+local*(1.5+3.9*travel+1.55*glass)+12.7*(P?P.bend:0));
+     const drift=damp*(5.6*glass+2.6*sin(2*theta+.74*t)+5.2*swell+local*(1.5+3.9*travel+1.55*glass)+12.7*(P?P.bend:0));
      const x=cx+(rx+drift)*nx,y=cy+(ry+drift)*ny;
      if(!(i&3)&&v>0&&v<1){
        const ease=1-(1-v)**1.73;
@@ -328,13 +332,17 @@ const resonance=(()=>{
           -sin(PI*v)*(7+29*d.w)*(1-.67*f);
        const opacity=a*end*pulse(v,.22,.58,1)*clear(p,px,py,k.labels,false);
        if(opacity>.025){
-         liquid(c,px,py,(.7+2.67*d.w**2)*(1-.39*ease),opacity,wall.at(px),arc,1+.34*ease);
-         if(d.u>.77)reflection(c,px,py,.49+d.a*.25,opacity*.74,d.h,0,wall.at(px))
+         liquid(c,px,py,(.7+2.67*d.w**2)*(1-.39*ease),opacity,wall.at(px,py),arc,1+.34*ease);
+         if(d.u>.77)reflection(c,px,py,.49+d.a*.25,opacity*.74,d.h,0,wall.at(px,py))
        }
      }
      const gap=gapAt(x,y,k.labels);
      const vis=smooth(.1,7.4,gap)*outside(p,x,y,1);
-     const show=max(gain,joined)*vis;
+     // Light rakes across the two flanks at different times. At rest
+     // the return from the shoulder loses its highlights as it recedes.
+     const flank=smooth(.18,.51,abs(nx)+.052*small);
+     const after=joined*(.61+.37*(1-smooth(1.68,2.76,air)));
+     const show=max(gain,after)*vis;
      // A changing angle of incidence produces broad dim arcs, narrow
      // silver caustics and isolated glints, all attached to the same crest.
      const flash=.5+.5*cos(4*theta+.69*small+.63*slow-2.42*t+.08*capillary);
@@ -343,8 +351,12 @@ const resonance=(()=>{
      const depth=min(max(0,gap*.82),1.22+1.77*lens+1.45*flash**2+3.66*peak+1.24*local);
      const lip=depth*(.63+.16*small+.09*capillary);
      const flare=clamp(.26*flash**6+.72*peak+.17*swell+.06*capillary);
+     // Leave open water at the nape and crown. Only an arriving peak
+     // can briefly carry a glint through those two penumbras.
+     const incidence=clamp(.31+.36*flash**3+.47*peak+.07*local+.12*swell+.05*small);
+     const arcLight=incidence*clamp(flank+.7*peak+.17*swell);
      points.push({x,y,x2:x-depth*nx,y2:y-depth*ny,x3:x+lip*nx,y3:y+lip*ny,
-       a:show*clamp(.71+.14*fleck+.15*local+.12*swell),fleck,rim:lens,flare,peak,swell})
+       a:show*clamp(arcLight),fleck,rim:lens,flare,peak,swell})
    }
    rim(c,points,base*a,wall,g.lean);
    for(let i=0;i<N;i+=2){
@@ -354,7 +366,7 @@ const resonance=(()=>{
      if(wetTip<.072||d.z<(g.lean?.83:.65))continue;
      if(!g.lean&&d.u>.44&&b.rim>.48){
        const bead=a*b.a*b.rim,backX=b.x*.61+b.x2*.39,backY=b.y*.61+b.y2*.39;
-       liquid(c,backX,backY,.59+1.41*d.u*bead,bead,wall.at(backX))
+       liquid(c,backX,backY,.59+1.41*d.u*bead,bead,wall.at(backX,backY))
      }
      const rise=(.75+3.6*d.w+6*b.peak)*(.1+.9*d.a);
      const x=b.x3+nx*rise,y=b.y3+ny*rise;
@@ -362,10 +374,10 @@ const resonance=(()=>{
      if(spark<.03)continue;
      if(d.z>.94&&b.peak>.17){
        glow(c,b.x,b.y,25,10,ny<0?'#a6ebff':'#ffdace',spark*.62,theta+PI/2);
-       reflection(c,b.x3,b.y3,.72+spark*.52,spark,d.h,2,wall.at(b.x3))
+       reflection(c,b.x3,b.y3,.72+spark*.52,spark,d.h,2,wall.at(b.x3,b.y3))
      }
-     liquid(c,x,y,.42+(1.46*d.b+.68*b.peak)*spark,spark,wall.at(x));
-     if(d.u>.52)reflection(c,x,y,.43+.4*spark,spark,d.h,0,wall.at(x))
+     liquid(c,x,y,.42+(1.46*d.b+.68*b.peak)*spark,spark,wall.at(x,y));
+     if(d.u>.52)reflection(c,x,y,.43+.4*spark,spark,d.h,0,wall.at(x,y))
    }
    c.restore()
  }

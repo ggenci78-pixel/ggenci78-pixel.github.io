@@ -67,7 +67,7 @@ h2{font-size:1.6rem;letter-spacing:.16em;font-weight:580}
 #comments p{overflow-wrap:anywhere;animation:arrive .34s ease-out}
 #comments b{color:#b9eeff;margin-right:8px;font-weight:600}#comments p:nth-last-child(2) b{color:#ffd3f7}
 @keyframes arrive{from{transform:translateY(9px);opacity:.2}}
-#heart{pointer-events:auto;display:grid;gap:2px;justify-items:center;padding:9px 7px 7px;font:600 .75rem Helvetica,Arial}
+#heart{margin-left:auto;pointer-events:auto;display:grid;gap:2px;justify-items:center;padding:9px 7px 7px;font:600 .75rem Helvetica,Arial}
 #heart svg{width:21px;height:21px;fill:#ff6589;stroke:#ff6589}
 #viewer .fly{position:absolute;bottom:135px;right:22px;color:#ffbdde;pointer-events:none;animation:floatHeart 1.35s ease-out forwards}
 .fly svg{fill:currentColor} @keyframes floatHeart{to{transform:translate(var(--dx),-140px) rotate(-25deg) scale(1.4);opacity:0}}
@@ -979,6 +979,11 @@ function crownRadius(p,u){
 // On a bright wall the dark side of a drop is as important as the
 // sunlit side. In shadow leave just a fine silver reflection. The
 // gradient follows the measured light, never a fixed band of hue.
+function localExposure(map,x,y){
+  const u=clamp(x/15-.5,0,31),v=clamp(y/15-.5,0,47);
+  const i=min(30,floor(u)),j=min(46,floor(v)),k=32*j+i;
+  return mix(mix(map[k],map[k+1],u-i),mix(map[k+32],map[k+33],u-i),v-j)
+}
 function waterInk(c,p){
   const fusion=typeof iridescentGlass!=='undefined'&&iridescentGlass&&warmRoom;
   if(!fusion&&!p.light)return null;
@@ -986,7 +991,8 @@ function waterInk(c,p){
   const light=max(left,top,right);
   // A dark room needs only the room's white pin lights. Skip both
   // gradients and the refraction pass when there is no wall glare.
-  if(light<=.02)return fusion?{shine:'#fff',light:0,fusion,at:()=>0}:null;
+  if(light<=.02)return fusion?{shine:'#fff',light:0,fusion,
+    at:(x,y)=>p.exposure&&Number.isFinite(y)?localExposure(p.exposure,x,y):0}:null;
   const ramp=()=>c.createLinearGradient(p.cx-p.rx*1.2,0,p.cx+p.rx*1.2,0);
   const shade=ramp(),shine=ramp();
   function brightness(u){
@@ -1002,7 +1008,8 @@ function waterInk(c,p){
     shine.addColorStop(u,'rgba(249,253,255,'+(1-.51*wall)+')')
   }
   return {shade,shine,light,fusion,
-    at:x=>brightness(clamp(.5+(x-p.cx)/(2.4*p.rx)))}
+    at:(x,y)=>p.exposure&&Number.isFinite(y)?localExposure(p.exposure,x,y):
+      brightness(clamp(.5+(x-p.cx)/(2.4*p.rx)))}
 }
 function strokeWater(c,ink,spray=false){
   if(!ink){c.stroke();return}
@@ -1018,7 +1025,7 @@ function strokeWater(c,ink,spray=false){
 function rippleLight(c,ink,x,y,r,power,warm){
   if(r<.2||power<.02)return;
   c.save();c.globalAlpha*=power;
-  const wall=ink.at(x);
+  const wall=ink.at(x,y);
   if(wall>.02)lightPool(c,x+.23*r,y+.36*r,r*3.35,warm?'#aa99cf':'#6fa5ce',.37*wall,.82);
   lightPool(c,x,y,r*3.2,warm?'#ffe2cc':'#b2f1ff',.52-.24*wall,.87);
   lightPool(c,x,y,r*1.1,'#ffffff',.82);
@@ -1333,6 +1340,26 @@ class DotShower{
         if(b.seconds>b.life)continue
       }
       if(b.mode!==4&&(b.age>8.9||b.x< -12||b.x>492||b.y>724))continue;
+      // Keep a short, sparse history of the actual liquid path. Store
+      // head-relative positions so a pan doesn't pull trails across a face.
+      if((b.mode===2||b.mode===3||b.mode===7)&&(b.seed*193.19)%1>.885){
+        // A fraction of the water stays on the outer locks as a thin
+        // film. Let the film meet its parent drop again before impact.
+        // Keep the collision path intact and never slide over the brow.
+        const u=abs(b.x-p.cx)/p.rx;
+        const edge=side.hairY;
+        const wet=smooth(.56,.93,u)*(1-smooth(min(p.cy+.23*p.ry,edge-38*k),edge-7*k,b.y));
+        const inset=min(max(0,u-.91)*p.rx,k*(6+10*((b.seed*17.43)%1)));
+        const slip=b.mode===7?0:wet*inset;
+        b.film=b.mode===7?0:mix(b.film||0,slip,1-exp(-dt*27));
+        b.fx=b.x-side.s*min(b.film,max(0,u-.91)*p.rx);
+        const track=b.track??=new Float32Array(18);
+        if((b.steps=(b.steps||0)+1)%2===1){
+          track.copyWithin(2,0,16);
+          track[0]=(b.fx-p.cx)/p.rx;track[1]=(b.y-p.cy)/p.ry;
+          b.npts=min(9,(b.npts||0)+1)
+        }
+      }else if(b.track)b.npts=0;
       this.particles[write++]=b
     }
     this.particles.length=write;this.clock+=dt
@@ -2034,7 +2061,7 @@ function sheetLight(c,p,ink,t,labels,k,lean,signal=null){
    let gap=min(x-VIEW.left,VIEW.right-x,roof-y,y+15);
    for(const b of labels)gap=min(gap,Math.hypot(x-b.x,y-b.y)-b.r-2);
    if(gap<3)continue;
-   const wall=ink.at(x),edge=smooth(3,21,gap);
+   const wall=ink.at(x,y),edge=smooth(3,21,gap);
    const theta=a.phase+a.flicker*d;
    const pulse=signal?vocalFacet(signal,p,u,y,a.v):0;
    const energy=signal?.breath||0;
@@ -6634,8 +6661,9 @@ const tide=(()=>{
    if(!idle&&(p.sampleId==null||p.quality>=.22)){
      // Gesture water has its own lifetime, including the mirror phase.
      if(hit){
-       impact(c,p,hit,dt,gain,wall,lean);
-       if(g.tier===3&&!g.ensemble)duetEcho(c,p,g,labels,hit,dt,gain,wall,lean);
+       const sleeve=p.exposure?localExposure(p.exposure,hit.x,hit.y):wall;
+       impact(c,p,hit,dt,gain,sleeve,lean);
+       if(g.tier===3&&!g.ensemble)duetEcho(c,p,g,labels,hit,dt,gain,sleeve,lean);
      }
    }
    c.restore()
@@ -6736,7 +6764,7 @@ const resonance=(()=>{
    const edge=new Side(p,s);
    const a=hand?edge.at(.70):edge.arc(.75+.54*amount,12);
    const x=clamp(a.x,VIEW.left+16,VIEW.right-16),y=a.y;
-   const wall=k.ink.at(x);
+   const wall=k.ink.at(x,y);
    if(hand){
      // Narrow jets start on the lifted shoulder, break into three beads,
      // then stay suspended in proportion to the real lift until release.
@@ -6775,7 +6803,7 @@ const resonance=(()=>{
  function lift(c,p,e,age,k,alpha,quiet){
    if(age<0||age>1.34)return;
    const s=e.dir,x=clamp(e.hit.x,VIEW.left+25,VIEW.right-25),y=e.hit.y;
-   const wall=k.ink.at(x),base=alpha*(.53+.47*e.power)*pulse(age,.055,.19,.47);
+   const wall=k.ink.at(x,y),base=alpha*(.53+.47*e.power)*pulse(age,.055,.19,.47);
    glow(c,x,y-9,58,29,'#95efff',base*.61,e.hit.angle);
    reflection(c,x,y-3,1.5,base,4,2,wall);
    // Once the regular bubble is gone a lift can still answer beside the
@@ -6804,7 +6832,7 @@ const resonance=(()=>{
      const vy=4*reach*(1-2*f);
      const angle=Math.atan2(sx*s*1.5,vy);
      const stretch=1+min(1.24,abs(vy)/560)*(.47+.58*d.z);
-     liquid(c,px,py,r,a,k.ink.at(px),angle,stretch);
+     liquid(c,px,py,r,a,k.ink.at(px,py),angle,stretch);
      if(big||d.b>.72){
        const spark=a*(.33+.67*pulse(f,.32,.49,.67));
        reflection(c,px-r*.4,py-r*.53,big?1.36:.66,spark,d.h,0,wall);
@@ -6825,7 +6853,7 @@ const resonance=(()=>{
    const top=max(55,p.cy-crownRadius(p,0)-26);
    const peak=alpha*(.56+.44*e.power)*pulse(age,.03,.38,.78);
    const x=clamp(p.cx+dir*chord,VIEW.left+20,VIEW.right-20);
-   const wall=k.ink.at(x);
+   const wall=k.ink.at(x,p.cy);
    glow(c,x,p.cy,53,142,'#a5daff',.22*peak+.09*alpha*hold,-.14*dir);
    for(let j=0;j<(quiet?19:32);j++){
      const d=drops[j+14],big=j<2;
@@ -6843,12 +6871,12 @@ const resonance=(()=>{
      const a=alpha*pulse(t,.08,.78,1)*clear(p,px,py,k.labels,k.mist);
      if(a<.01)continue;
      const r=big?(9.65-j*2.2)*(.68+.32*e.power):.55+d.a*d.a*2.3;
-     liquid(c,px,py,r,a,k.ink.at(px));
-     if(big||d.a>.48)reflection(c,px-.46*r,py-.55*r,big?1.47:.66,a,d.h,0,k.ink.at(px));
+     liquid(c,px,py,r,a,k.ink.at(px,py));
+     if(big||d.a>.48)reflection(c,px-.46*r,py-.55*r,big?1.47:.66,a,d.h,0,k.ink.at(px,py));
      if(j===0){
        c.save();c.globalAlpha*=a*.94;c.translate(px,py);giftLens(c,r*1.16,true,sin(7*t));c.restore();
        glow(c,px,py,41,32,'#bcedff',a*.51);
-       reflection(c,px,py,1.28,a,4,2,k.ink.at(px))
+       reflection(c,px,py,1.28,a,4,2,k.ink.at(px,py))
      }
    }
    const settle=alpha*(.49+.39*e.power)*pulse(age-.47+.09*e.power,.13,.25,.55);
@@ -6881,7 +6909,7 @@ const resonance=(()=>{
          flash=max(flash,beat.value*pulse(sec-beat.at-.25*d.u,.07,.09,.32))
        }
        const alpha=clamp(a*(.19*level+1.16*flash))*clear(p,pos.x,pos.y,k.labels,k.mist);
-       if(alpha>.015)reflection(c,pos.x,pos.y,.55+.73*d.a,alpha,d.h,j%7?0:2,k.ink.at(pos.x))
+       if(alpha>.015)reflection(c,pos.x,pos.y,.55+.73*d.a,alpha,d.h,j%7?0:2,k.ink.at(pos.x,pos.y))
      }
    }
    c.restore()
@@ -6933,7 +6961,7 @@ const resonance=(()=>{
  // groups adjacent segments by exposure to avoid 300 gradients per frame.
  function rim(c,points,base,wall,lean){
    const m=points.length;
-   const bands=Array.from({length:10},()=>new Path2D());
+   const bands=Array.from({length:14},()=>new Path2D());
    const facets=lean?null:Array.from({length:4},()=>new Path2D());
    for(let i=0;i<m;i++){
      const b=points[i],next=points[(i+1)%m];
@@ -6955,34 +6983,36 @@ const resonance=(()=>{
        const path=bands[start+j-1];
        path.moveTo(x,y);path.lineTo(X,Y)
      };
-     line(0,4,a*(.75+.25*b.fleck),b.x,b.y,next.x,next.y);
-     line(4,3,a*.86*b.rim**2,b.x2,b.y2,next.x2,next.y2);
-     line(7,3,a*b.flare*.89,b.x3,b.y3,next.x3,next.y3)
+     line(0,8,a*(.85+.15*b.fleck),b.x,b.y,next.x,next.y);
+     line(8,3,a*.86*b.rim**2,b.x2,b.y2,next.x2,next.y2);
+     line(11,3,a*b.flare*.89,b.x3,b.y3,next.x3,next.y3)
    }
    if(facets){
      const tint=c.createLinearGradient(VIEW.left,40,VIEW.right,530);
      tint.addColorStop(0,'#ffefd5');tint.addColorStop(.33,'#9fe9ff');
      tint.addColorStop(.56,'#f4fbff');tint.addColorStop(1,'#ddc7ff');
      for(let i=0;i<4;i++){
-       c.globalAlpha=base*(i+1)*.083;c.fillStyle=tint;c.fill(facets[i])
+       c.globalAlpha=base*(i+1)*.054;c.fillStyle=tint;c.fill(facets[i])
      }
    }
    c.lineCap=c.lineJoin='round';
    for(let j=0;j<bands.length;j++){
-     const pass=j<4?0:j<7?1:2;
-     const gain=pass===0?(j+1)/4:pass===1?(j-3)/3:(j-6)/3;
-     const path=bands[j];
-     const width=pass===0?.58+.74*gain:pass===1?.42+.46*gain:.64+.98*gain;
+     const pass=j<8?0:j<11?1:2;
+     const gain=pass===0?(j+1)/8:pass===1?(j-7)/3:(j-10)/3;
+     const path=bands[j],opacity=base*gain;
      if(pass===0){
-       c.globalAlpha=base*gain*.22;c.strokeStyle=wall.light>.32?'#587594':'#9edfff';
-       c.lineWidth=3.9+2.2*gain;c.stroke(path);
-       c.globalAlpha=base*gain*.41;c.strokeStyle=wall.shade||'#568399';
-       c.lineWidth=2.55;c.stroke(path)
-     }else if(wall.shade){
-       c.globalAlpha=base*gain*.66;c.strokeStyle=wall.shade;c.lineWidth=width+.9;c.stroke(path)
+       // A broad, feathered penumbra, with a tiny displaced reflection.
+       // The dark side of the lens belongs on the wall, not on the hair.
+       c.save();c.translate(.62,.95);
+       c.strokeStyle=wall.light>.32?'#365583':'#b3deff';
+       c.globalAlpha=opacity*.046;c.lineWidth=12;c.stroke(path);
+       c.globalAlpha=opacity*.08;c.lineWidth=6;c.stroke(path);
+       c.globalAlpha=opacity*(wall.light>.32?.23:.10);c.lineWidth=2.7;c.stroke(path);
+       c.restore()
      }
-     c.globalAlpha=base*gain*(pass===1?.77:1);
-     c.lineWidth=width;c.strokeStyle=pass===1?'#ddfaff':pass===2?'#fffdfa':wall.light>.3?'#fbffff':wall.shine;
+     c.globalAlpha=opacity*(pass===1?.56:pass===0?.86:.96);
+     c.lineWidth=pass===0?.68+.43*gain:pass===1?.45+.37*gain:.55+.78*gain;
+     c.strokeStyle=pass===1?'#cbf5ff':pass===2?'#fffdfa':'#f6fdff';
      c.stroke(path)
    }
    c.globalAlpha=base
@@ -6994,7 +7024,8 @@ const resonance=(()=>{
    const arrival=wet&&air>.16&&end>.005;
    if(!arrival&&!voice)return;
    const cx=p.cx,cy=p.cy-5,wall=k.ink;
-   const up=crownRadius(p,0)+39,down=p.ry+45;
+   const roof=crownRadius(p,0),margin=clamp((cy-roof)*.18,12,32);
+   const up=roof+margin,down=p.ry+48;
    const left=max(p.rx+15,min(p.rx+39,cx-VIEW.left-23));
    const right=max(p.rx+15,min(p.rx+39,VIEW.right-cx-23));
    const angle=hit?Math.atan2((hit.y-cy)/down,(hit.x-cx)/(hit.x<cx?left:right)):0;
@@ -7006,7 +7037,8 @@ const resonance=(()=>{
    c.save();
    for(let i=0;i<N;i++){
      const s=samples[i],{theta,nx,ny,seed:d}=s;
-     const rx=nx<0?left:right,ry=ny<0?up:down;
+     const rx=nx<0?left:right;
+     const ry=ny<0?mix(up,crownRadius(p,nx)+margin,.45):down;
      const delta=Math.atan2(sin(theta-angle),cos(theta-angle)),f=abs(delta)/PI;
      const birth=.196+.14*f+.114*d.u;
      const settle=.590+.435*f+.115*d.w;
@@ -7025,7 +7057,7 @@ const resonance=(()=>{
      const capillary=sin(13*theta+.75*small+4.3*t+1.22*slow);
      const glass=.73*slow+.23*small+.04*capillary;
      const travel=sin(tideTime+.47*slow);
-     const drift=damp*(2.35*glass+4.1*swell+local*(1.5+3.9*travel+1.55*glass)+12.7*(P?P.bend:0));
+     const drift=damp*(5.6*glass+2.6*sin(2*theta+.74*t)+5.2*swell+local*(1.5+3.9*travel+1.55*glass)+12.7*(P?P.bend:0));
      const x=cx+(rx+drift)*nx,y=cy+(ry+drift)*ny;
      if(!(i&3)&&v>0&&v<1){
        const ease=1-(1-v)**1.73;
@@ -7036,13 +7068,17 @@ const resonance=(()=>{
           -sin(PI*v)*(7+29*d.w)*(1-.67*f);
        const opacity=a*end*pulse(v,.22,.58,1)*clear(p,px,py,k.labels,false);
        if(opacity>.025){
-         liquid(c,px,py,(.7+2.67*d.w**2)*(1-.39*ease),opacity,wall.at(px),arc,1+.34*ease);
-         if(d.u>.77)reflection(c,px,py,.49+d.a*.25,opacity*.74,d.h,0,wall.at(px))
+         liquid(c,px,py,(.7+2.67*d.w**2)*(1-.39*ease),opacity,wall.at(px,py),arc,1+.34*ease);
+         if(d.u>.77)reflection(c,px,py,.49+d.a*.25,opacity*.74,d.h,0,wall.at(px,py))
        }
      }
      const gap=gapAt(x,y,k.labels);
      const vis=smooth(.1,7.4,gap)*outside(p,x,y,1);
-     const show=max(gain,joined)*vis;
+     // Light rakes across the two flanks at different times. At rest
+     // the return from the shoulder loses its highlights as it recedes.
+     const flank=smooth(.18,.51,abs(nx)+.052*small);
+     const after=joined*(.61+.37*(1-smooth(1.68,2.76,air)));
+     const show=max(gain,after)*vis;
      // A changing angle of incidence produces broad dim arcs, narrow
      // silver caustics and isolated glints, all attached to the same crest.
      const flash=.5+.5*cos(4*theta+.69*small+.63*slow-2.42*t+.08*capillary);
@@ -7051,8 +7087,12 @@ const resonance=(()=>{
      const depth=min(max(0,gap*.82),1.22+1.77*lens+1.45*flash**2+3.66*peak+1.24*local);
      const lip=depth*(.63+.16*small+.09*capillary);
      const flare=clamp(.26*flash**6+.72*peak+.17*swell+.06*capillary);
+     // Leave open water at the nape and crown. Only an arriving peak
+     // can briefly carry a glint through those two penumbras.
+     const incidence=clamp(.31+.36*flash**3+.47*peak+.07*local+.12*swell+.05*small);
+     const arcLight=incidence*clamp(flank+.7*peak+.17*swell);
      points.push({x,y,x2:x-depth*nx,y2:y-depth*ny,x3:x+lip*nx,y3:y+lip*ny,
-       a:show*clamp(.71+.14*fleck+.15*local+.12*swell),fleck,rim:lens,flare,peak,swell})
+       a:show*clamp(arcLight),fleck,rim:lens,flare,peak,swell})
    }
    rim(c,points,base*a,wall,g.lean);
    for(let i=0;i<N;i+=2){
@@ -7062,7 +7102,7 @@ const resonance=(()=>{
      if(wetTip<.072||d.z<(g.lean?.83:.65))continue;
      if(!g.lean&&d.u>.44&&b.rim>.48){
        const bead=a*b.a*b.rim,backX=b.x*.61+b.x2*.39,backY=b.y*.61+b.y2*.39;
-       liquid(c,backX,backY,.59+1.41*d.u*bead,bead,wall.at(backX))
+       liquid(c,backX,backY,.59+1.41*d.u*bead,bead,wall.at(backX,backY))
      }
      const rise=(.75+3.6*d.w+6*b.peak)*(.1+.9*d.a);
      const x=b.x3+nx*rise,y=b.y3+ny*rise;
@@ -7070,10 +7110,10 @@ const resonance=(()=>{
      if(spark<.03)continue;
      if(d.z>.94&&b.peak>.17){
        glow(c,b.x,b.y,25,10,ny<0?'#a6ebff':'#ffdace',spark*.62,theta+PI/2);
-       reflection(c,b.x3,b.y3,.72+spark*.52,spark,d.h,2,wall.at(b.x3))
+       reflection(c,b.x3,b.y3,.72+spark*.52,spark,d.h,2,wall.at(b.x3,b.y3))
      }
-     liquid(c,x,y,.42+(1.46*d.b+.68*b.peak)*spark,spark,wall.at(x));
-     if(d.u>.52)reflection(c,x,y,.43+.4*spark,spark,d.h,0,wall.at(x))
+     liquid(c,x,y,.42+(1.46*d.b+.68*b.peak)*spark,spark,wall.at(x,y));
+     if(d.u>.52)reflection(c,x,y,.43+.4*spark,spark,d.h,0,wall.at(x,y))
    }
    c.restore()
  }
@@ -7262,14 +7302,18 @@ function fallLines(c,p,water,labels,alpha){
  const ink=waterInk(c,p),glints=water.glints,t=water.clock;
  const shimmer=ink?.fusion,lit=shimmer&&sparkleEnabled,waterLight=lit&&naturalGleam;
  const vocal=vocalLight(water.vocal),breath=vocal?.breath||0,attack=vocal?.attack||0;
+ const glass=waterLight&&c.drawImage&&typeof document!=='undefined';
+ const rainOpacity=c.globalAlpha*alpha;
+ if(glass)c.save();
  for(const group of sizes)group.length=0;
  glints.length=0;
  for(const b of water.particles){
-   if(b.y< -4||b.y>724||b.x<33||b.x>447)continue;
+   let x=glass&&b.npts>=2?b.fx:b.x,y=b.y;
+   if(y< -4||y>724||x<33||x>447)continue;
    let tail=b.mode===5?1-smooth(.61,1,b.seconds/b.life):1;
    for(const tag of labels){
-     if(abs(b.x-tag.x)>tag.r+9||abs(b.y-tag.y)>tag.r+9)continue;
-     tail*=smooth(1.8,5,Math.hypot(b.x-tag.x,b.y-tag.y)-tag.r)
+     if(abs(x-tag.x)>tag.r+9||abs(y-tag.y)>tag.r+9)continue;
+     tail*=smooth(1.8,5,Math.hypot(x-tag.x,y-tag.y)-tag.r)
    }
    if(tail<.2)continue;
    const contact=b.mode===4?.78:b.mode===5?.83:1;
@@ -7277,7 +7321,6 @@ function fallLines(c,p,water,labels,alpha){
    // crossing it. Both waves use the simulation clock, including on seek.
    const u=(b.x-p.cx)/p.rx,v=b.y/p.ry;
    const crest=shimmer?.5+.5*sin(6.8*u+2.7*v-3.25*t+1.5*cos(4.1*v-1.8*t)):0;
-   let x=b.x,y=b.y;
    // Vary the length and exposure of individual trails. Approach the
    // measured points of contact continuously, without touching physics.
    const speck=waterLight?(b.seed*791.31)%1:0;
@@ -7297,7 +7340,8 @@ function fallLines(c,p,water,labels,alpha){
    const dx=sin(b.angle)*half,dy=cos(b.angle)*half;
    const shape=clamp(floor((b.r-.31)*3.4),0,3);
    const bucket=(waterLight?clamp(floor(.55*shape+1.47*speck+.72*crest),0,3):shimmer?clamp(floor(.57*shape+2.1*crest),0,3):shape)+(b.mode?4:0);
-   sizes[bucket].push(x-dx,y-dy,x+dx,y+dy);
+   if(glass)rainGlass.run(c,b,p,x,y,ink,k,rainOpacity*tail,opening,speck,crest,water.lean);
+   else sizes[bucket].push(x-dx,y-dy,x+dx,y+dy);
    if(waterLight){
      const limit=b.mode?.74:.81;
      const glisten=.24*breath+.76*pulse;
@@ -7306,7 +7350,7 @@ function fallLines(c,p,water,labels,alpha){
        const tilt=.5+.5*cos(t*(3.4+moment*5.8)+speck*37+u*5+2.1*v);
        const gain=b.seed>limit?1:smooth(0,.08,b.seed-limit+.18*glisten);
        const light=gain*min(1,tilt*tilt*(.42+.58*moment)*(1+.54*breath)+glisten*(.16+.84*moment));
-       if(light>.035)glints.push(x+dx,y+dy,k*(.22+.93*speck)*(b.mode?.72:1)*(1+.26*breath+.43*pulse),light,b.seed,b.mode)
+       if(light>.035)glints.push(glass?x:x+dx,glass?y:y+dy,k*(.22+.93*speck)*(b.mode?.72:1)*(1+.26*breath+.43*pulse),light,b.seed,b.mode)
      }
    }else if(lit&&b.y>0&&b.y<540&&tail>.98&&b.mode!==4){
      const tone=(b.seed*57.91)%1;
@@ -7326,6 +7370,7 @@ function fallLines(c,p,water,labels,alpha){
      }
    }
  }
+ if(glass)c.restore();
  c.save();c.globalAlpha*=alpha;c.lineCap='round';c.strokeStyle='#fff';
  const opacity=c.globalAlpha;
  for(let j=0;j<sizes.length;j++){
@@ -7343,7 +7388,7 @@ function fallLines(c,p,water,labels,alpha){
    sheetLight(c,p,ink,t/.75,labels,k,water.lean,vocal);
    for(let i=0;i<glints.length;i+=6){
      const x=glints[i],y=glints[i+1],r=glints[i+2],f=glints[i+3];
-     const z=glints[i+4],spray=glints[i+5],wall=ink.at(x);
+     const z=glints[i+4],spray=glints[i+5],wall=ink.at(x,y);
      reflection(c,x,y,r*(.7+.4*f),f,floor(5*((z*39.7)%1)),(z>.958&&!spray)?1:0,wall);
      if(f>.44&&z>(spray?.86:.91)){
        reflection(c,x,y,min(spray?.46:.38,r*.51),smooth(.44,.96,f),4,2,wall)
@@ -7352,7 +7397,7 @@ function fallLines(c,p,water,labels,alpha){
  }else if(lit){
    for(let i=0;i<glints.length;i+=8){
      const x=glints[i],y=glints[i+1],r=glints[i+2],f=glints[i+3],z=glints[i+4];
-     const seed=glints[i+5],spray=glints[i+6],twinkle=glints[i+7],wall=ink.at(x);
+     const seed=glints[i+5],spray=glints[i+6],twinkle=glints[i+7],wall=ink.at(x,y);
      const hue=floor(z*4.999),wide=y<p.cy-crownRadius(p,0)-24;
      if(seed>(spray?.88:.73)){
        const soft=seed>.89;
@@ -7553,6 +7598,99 @@ function whiteSolo(c,p,g){
  if(g.direct)contactLight(c,p,g,note);
  c.restore()
 }
+
+// A water drop has two visible faces. The shaded edge is displaced from
+// the pin light, so neither side cancels the other against a pale wall.
+// These optical samples contain no camera imagery.
+const rainGlass=(()=>{
+ const sheets=new Map();
+ function streak(tone,lavender){
+   const key=tone*2+Number(lavender);
+   if(sheets.has(key))return sheets.get(key);
+   const sprite=document.createElement('canvas');sprite.width=48;sprite.height=128;
+   const m=sprite.getContext('2d'),light=tone/4;
+   m.scale(8,8);m.translate(3,0);
+   const ramp=(color,low,high)=>{
+     const g=m.createLinearGradient(0,0,0,16);
+     for(const [v,a] of [[0,0],[.21,.24],[.58,.75],[.85,1],[.94,.87],[1,0]])
+       g.addColorStop(v,'rgba('+color+','+a*mix(low,high,light)+')');
+     return g
+   };
+   const slash=(x,w,fill)=>{
+     m.fillStyle=fill;m.beginPath();m.moveTo(x-w*.32,0);
+     m.bezierCurveTo(x-w*.33,5,x-w*.29,11,x-w*.39,13.15);
+     m.bezierCurveTo(x-w*.54,15.76,x+w*.54,15.76,x+w*.39,13.15);
+     m.bezierCurveTo(x+w*.30,11,x+w*.33,5,x+w*.32,0);m.closePath();m.fill()
+   };
+   const shadow=lavender?'69,67,122':'32,83,121';
+   slash(.22,3.3,ramp(shadow,.06,.17));
+   slash(.30,1.7,ramp(shadow,.26,.84));
+   slash(-.08,1.56,ramp(lavender?'196,192,255':'132,226,255',.88,.80));
+   slash(-.45,.95,ramp('253,255,255',1,.96));
+   m.fillStyle='#ffffff';m.beginPath();m.ellipse(-.25,13.82,.54,.76,0,0,PI*2);m.fill();
+   sheets.set(key,sprite);return sprite
+ }
+ function run(c,b,p,x,y,ink,k,tail,opening,speck,crest,lean){
+   const wall=ink.at(x,y),mode=b.mode,sliding=mode===2||mode===3||mode===7;
+   const hero=sliding&&b.npts>=2;
+   const light=clamp(.18+.65*speck+.17*crest+.16*opening);
+   if(!mode){
+     // Fine, sparse columns of varying exposure; the denser end leads.
+     const mass=clamp(.64*speck+.36*(b.r-.32)/1.14);
+     const length=k*(5+18*mass**2+2.4*opening)*(1+.08*crest);
+     const width=clamp(k*(.52+.43*mass+.19*wall),.68,1.27);
+     c.globalAlpha=tail*(.26+.74*smooth(.13,.66,speck))*clamp(.22+.70*light+.24*wall);
+     const stamp=streak(Math.round(4*wall),(b.seed*51.8)%1<.34);
+     const edge=y+.36*k;
+     c.drawImage(stamp,x-width*3,edge-.93*length,6*width,length);
+     if(mass>.70){
+        tide.liquid(c,x,edge,k*(.75+mass),.90,wall,b.angle,1.66);
+     }
+     return
+   }
+   // On the crown water gathers into points, not upright dash marks.
+   const pin=mode===1||mode===4;
+   const tone=(b.seed*5.71)%1;
+   c.globalAlpha=tail*(pin?.30:hero?1:.68)*clamp(light+.06+.22*wall);
+   if(hero){
+     const track=b.track;
+     c.save();c.lineCap=c.lineJoin='round';
+     const length=b.npts,alpha=tail*clamp(.57+.37*light+.14*wall);
+     let px=x,py=y;
+     for(let i=0;i<length;i++){
+       const tx=p.cx+track[2*i]*p.rx,ty=p.cy+track[2*i+1]*p.ry;
+       const f=1-i/length;
+       if((tx-px)**2+(ty-py)**2>144*k*k)break;
+       if(i>0||abs(tx-px)+abs(ty-py)>.1){
+         const width=k*(.32+1.06*f)*(.63+.37*b.r);
+         const shade=ink.at(tx,ty);
+         if(shade>.06){
+           c.globalAlpha=alpha*f*shade*.85;c.lineWidth=min(1.92,width+.67);
+           c.strokeStyle=tone<.4?'#534c95':'#18578a';
+           c.beginPath();c.moveTo(px+.48,py+.28);c.lineTo(tx+.48,ty+.28);c.stroke()
+         }
+         c.globalAlpha=alpha*f**.78;
+         c.lineWidth=min(width,1.6);c.strokeStyle=f>.60?'#faffff':tone<.4?'#d5ceff':'#93eaff';
+         c.beginPath();c.moveTo(px,py);c.lineTo(tx,ty);c.stroke()
+       }
+       px=tx;py=ty
+     }
+     c.restore();c.globalAlpha=tail;
+     const size=k*(1.27+1.04*b.r+.43*opening);
+     tide.liquid(c,x,y,size,.98,wall,b.angle,1.33);
+     if(!lean&&crest>.56)reflection(c,x-.38*size,y-.45*size,.29+.28*light,(crest-.56)*1.8,4,0,wall)
+   }else{
+     const radius=k*(.33+b.r*(pin?.49:.62)+.12*opening);
+     if(!lean&&light>.58){
+       tide.liquid(c,x,y,radius,.98,wall,b.angle,sliding?1.84:1.06)
+     }else{
+       c.fillStyle=wall>.48?(tone<.41?'#6067a1':'#226e9c'):'#e2faff';
+       c.beginPath();c.arc(x,y,radius,0,2*PI);c.fill()
+     }
+   }
+ }
+ return {run}
+})();
 
 ;
 // Input stays in the browser. HTTP(S) can lazy-load local pose assets.
@@ -8137,6 +8275,21 @@ function stageLight(p,gray){
     return t*t*(3-2*t)
   })
 }
+// A coarse exposure map in stage coordinates. Reuse the tracker's gray
+// image; no video readback per particle and no imagery in the renderer.
+function exposureMap(gray,last){
+  if(!gray)return null;
+  const out=new Float32Array(32*48);
+  for(let y=0;y<48;y++)for(let x=0;x<32;x++){
+    const j=32*y+x,i=800*y+5*x;
+    let l=0;
+    for(let k=i;k<i+800;k+=160)l+=gray[k]+gray[k+1]+gray[k+2]+gray[k+3]+gray[k+4];
+    const v=limit((l/25-64)/145,0,1);
+    const value=v*v*(3-2*v);
+    out[j]=!last?value:last[j]+(value-last[j])*(.31+.59*Math.abs(value-last[j]))
+  }
+  return out
+}
 function fitSurface(p,previous,gray,roof){
   const outer=silhouetteProfile(p,gray,roof);
   const crown=outer||crownProfile(p,gray),tone=stageLight(p,gray);
@@ -8150,7 +8303,8 @@ function fitSurface(p,previous,gray,roof){
     }
     for(let i=0;i<3;i++)tone[i]=previous.light[i]*.77+tone[i]*.23
   }
-  p.crown=crown;p.light=tone
+  p.crown=crown;p.light=tone;
+  p.exposure=exposureMap(gray,previous?.quality>=.22?previous.exposure:null)
 }
 
 // One in-flight frame includes the asynchronous copy. Under load new samples
@@ -8611,7 +8765,7 @@ return class LiveInput{
     for(const key of poseKeys)this.pose[key]+=(this.goal[key]-this.pose[key])*k;
     if(this.goal.crown){
       this.pose.crown=this.goal.crown;
-      this.pose.light=this.goal.light
+      this.pose.light=this.goal.light;this.pose.exposure=this.goal.exposure
     }
     return {...this.pose,sampleId:this.sampleId}
   }
@@ -9279,7 +9433,7 @@ function stats(){return {s:0,ms:[],weak:0,tracked:0,events:{},inference:[],paint
 let windowStats=stats(),low=0,lastSample=-1;
 function finishSample(){
  if(!sample)return;
- reading={...summary(sample),mode:sample.mode,tracker:media.trackerMode,format:'v45',renderSize:[screen.width,screen.height],adaptive:game.lean};
+ reading={...summary(sample),mode:sample.mode,tracker:media.trackerMode,format:'v46',renderSize:[screen.width,screen.height],adaptive:game.lean};
  sample=null;$('report').disabled=false;
  set('testNote',reading.seconds+' 秒 · '+reading.fps+' fps · P95 '+reading.p95+' ms'+(reading.weakRatio==null?' · 静态样片':' · 弱跟随 '+Math.round(reading.weakRatio*100)+'%'));
  blink('测试完成，可在设置里保存数据')
@@ -9776,8 +9930,17 @@ const waterModes=['plainWater','starWater','softWater','naturalWater'];
 for(const id of waterModes)$(id).onclick=()=>chooseSparkle(id);
 function startStudio(){
  // Measure once, before any camera or video can start tracking.
+ const close=sampleParams.get('close')==='1',z=close?1.3:1,cy=close?302:344;
+ if(close){
+   // Tight framing for the white-wall fixture only. Keep the same pose
+   // and exposure estimation as a normal sample. Never zoom live video.
+   const crop=document.createElement('canvas');crop.width=810;crop.height=1440;
+   const pen=crop.getContext('2d');pen.scale(2,2);
+   pen.drawImage(photos[2],202.5*(1-z),cy-344*z,405*z,720*z);
+   photos[2]=crop
+ }
  dayPose=media.sampleSurface(photos[2],{
-   cx:240,cy:344,rx:112,ry:125,lx:85,ly:490,sx:395,sy:493,quality:1,roll:0
+   cx:240,cy,rx:112*z,ry:125*z,lx:240-155*z,ly:cy+146*z,sx:240+155*z,sy:cy+149*z,quality:1,roll:0
  });
  chooseSparkle(new URLSearchParams(location.search).get('tide')==='0'?'softWater':'naturalWater');
  choosePair(new URLSearchParams(location.search).get('pair')!=='0');

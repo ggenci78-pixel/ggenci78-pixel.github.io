@@ -86,7 +86,7 @@ function sheetLight(c,p,ink,t,labels,k,lean,signal=null){
    let gap=min(x-VIEW.left,VIEW.right-x,roof-y,y+15);
    for(const b of labels)gap=min(gap,Math.hypot(x-b.x,y-b.y)-b.r-2);
    if(gap<3)continue;
-   const wall=ink.at(x),edge=smooth(3,21,gap);
+   const wall=ink.at(x,y),edge=smooth(3,21,gap);
    const theta=a.phase+a.flicker*d;
    const pulse=signal?vocalFacet(signal,p,u,y,a.v):0;
    const energy=signal?.breath||0;

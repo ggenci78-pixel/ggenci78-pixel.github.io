@@ -1,0 +1,478 @@
+[
+  {
+    "port": "5205",
+    "rows": [
+      {
+        "scene": "white",
+        "measuredLight": [
+          1,
+          1,
+          1
+        ],
+        "localExposure": false,
+        "frames": 24,
+        "areas": {
+          "rain": {
+            "clearPct": 3.71,
+            "strongPct": 0.73,
+            "p99": 11,
+            "activeFrames": 24
+          },
+          "crown": {
+            "clearPct": 8.18,
+            "strongPct": 2.26,
+            "p99": 14,
+            "activeFrames": 24
+          },
+          "sides": {
+            "clearPct": 3.1,
+            "strongPct": 0.61,
+            "p99": 10,
+            "activeFrames": 20
+          },
+          "shoulders": {
+            "clearPct": 3.34,
+            "strongPct": 0.84,
+            "p99": 11,
+            "activeFrames": 18
+          },
+          "face": {
+            "clearPct": 0,
+            "strongPct": 0,
+            "p99": 0,
+            "activeFrames": 0
+          }
+        },
+        "wetBinsOf16": 15.15,
+        "sampledArcToSleeve": 188
+      },
+      {
+        "scene": "warmWhite",
+        "measuredLight": [
+          1,
+          1,
+          1
+        ],
+        "localExposure": false,
+        "frames": 24,
+        "areas": {
+          "rain": {
+            "clearPct": 2.58,
+            "strongPct": 0.08,
+            "p99": 8,
+            "activeFrames": 24
+          },
+          "crown": {
+            "clearPct": 4.89,
+            "strongPct": 0.52,
+            "p99": 10,
+            "activeFrames": 24
+          },
+          "sides": {
+            "clearPct": 1.54,
+            "strongPct": 0.07,
+            "p99": 6,
+            "activeFrames": 19
+          },
+          "shoulders": {
+            "clearPct": 2.02,
+            "strongPct": 0.35,
+            "p99": 8,
+            "activeFrames": 17
+          },
+          "face": {
+            "clearPct": 0,
+            "strongPct": 0,
+            "p99": 0,
+            "activeFrames": 0
+          }
+        },
+        "wetBinsOf16": 15.15,
+        "sampledArcToSleeve": 188
+      },
+      {
+        "scene": "gray",
+        "measuredLight": [
+          0.69,
+          0.69,
+          0.69
+        ],
+        "localExposure": false,
+        "frames": 24,
+        "areas": {
+          "rain": {
+            "clearPct": 1.49,
+            "strongPct": 0.19,
+            "p99": 7,
+            "activeFrames": 24
+          },
+          "crown": {
+            "clearPct": 3.8,
+            "strongPct": 1.1,
+            "p99": 12,
+            "activeFrames": 24
+          },
+          "sides": {
+            "clearPct": 1.41,
+            "strongPct": 0.31,
+            "p99": 7,
+            "activeFrames": 20
+          },
+          "shoulders": {
+            "clearPct": 2.2,
+            "strongPct": 0.72,
+            "p99": 10,
+            "activeFrames": 17
+          },
+          "face": {
+            "clearPct": 0,
+            "strongPct": 0,
+            "p99": 0,
+            "activeFrames": 0
+          }
+        },
+        "wetBinsOf16": 14.85,
+        "sampledArcToSleeve": 188
+      },
+      {
+        "scene": "dark",
+        "measuredLight": [
+          0,
+          0,
+          0
+        ],
+        "localExposure": false,
+        "frames": 24,
+        "areas": {
+          "rain": {
+            "clearPct": 7.02,
+            "strongPct": 3.32,
+            "p99": 22,
+            "activeFrames": 24
+          },
+          "crown": {
+            "clearPct": 9.62,
+            "strongPct": 6.27,
+            "p99": 34,
+            "activeFrames": 24
+          },
+          "sides": {
+            "clearPct": 3.55,
+            "strongPct": 2.38,
+            "p99": 24,
+            "activeFrames": 20
+          },
+          "shoulders": {
+            "clearPct": 4.78,
+            "strongPct": 2.94,
+            "p99": 27,
+            "activeFrames": 18
+          },
+          "face": {
+            "clearPct": 0,
+            "strongPct": 0,
+            "p99": 0,
+            "activeFrames": 0
+          }
+        },
+        "wetBinsOf16": 15.15,
+        "sampledArcToSleeve": 188
+      },
+      {
+        "scene": "split",
+        "measuredLight": [
+          1,
+          1,
+          0
+        ],
+        "localExposure": false,
+        "frames": 24,
+        "areas": {
+          "rain": {
+            "clearPct": 6.14,
+            "strongPct": 2.32,
+            "p99": 17,
+            "activeFrames": 24
+          },
+          "crown": {
+            "clearPct": 9.48,
+            "strongPct": 4.86,
+            "p99": 32,
+            "activeFrames": 24
+          },
+          "sides": {
+            "clearPct": 3.63,
+            "strongPct": 1.95,
+            "p99": 22,
+            "activeFrames": 20
+          },
+          "shoulders": {
+            "clearPct": 4.35,
+            "strongPct": 2.27,
+            "p99": 22,
+            "activeFrames": 18
+          },
+          "face": {
+            "clearPct": 0,
+            "strongPct": 0,
+            "p99": 0,
+            "activeFrames": 0
+          },
+          "left": {
+            "clearPct": 3.74,
+            "strongPct": 0.74,
+            "p99": 11,
+            "activeFrames": 24
+          },
+          "right": {
+            "clearPct": 8.34,
+            "strongPct": 3.72,
+            "p99": 21,
+            "activeFrames": 24
+          }
+        },
+        "wetBinsOf16": 15.15,
+        "sampledArcToSleeve": 188
+      }
+    ],
+    "hardware": 0
+  },
+  {
+    "port": "5206",
+    "rows": [
+      {
+        "scene": "white",
+        "measuredLight": [
+          1,
+          1,
+          1
+        ],
+        "localExposure": true,
+        "frames": 24,
+        "areas": {
+          "rain": {
+            "clearPct": 4.93,
+            "strongPct": 1.85,
+            "p99": 15,
+            "activeFrames": 24
+          },
+          "crown": {
+            "clearPct": 9.63,
+            "strongPct": 4.78,
+            "p99": 23,
+            "activeFrames": 24
+          },
+          "sides": {
+            "clearPct": 4.9,
+            "strongPct": 2.7,
+            "p99": 20,
+            "activeFrames": 20
+          },
+          "shoulders": {
+            "clearPct": 3.15,
+            "strongPct": 1.4,
+            "p99": 14,
+            "activeFrames": 18
+          },
+          "face": {
+            "clearPct": 0,
+            "strongPct": 0,
+            "p99": 0,
+            "activeFrames": 0
+          }
+        },
+        "wetBinsOf16": 15.69,
+        "sampledArcToSleeve": 188
+      },
+      {
+        "scene": "warmWhite",
+        "measuredLight": [
+          1,
+          1,
+          1
+        ],
+        "localExposure": true,
+        "frames": 24,
+        "areas": {
+          "rain": {
+            "clearPct": 4.48,
+            "strongPct": 1.12,
+            "p99": 12,
+            "activeFrames": 24
+          },
+          "crown": {
+            "clearPct": 7.98,
+            "strongPct": 3.23,
+            "p99": 19,
+            "activeFrames": 24
+          },
+          "sides": {
+            "clearPct": 4.25,
+            "strongPct": 2.07,
+            "p99": 18,
+            "activeFrames": 20
+          },
+          "shoulders": {
+            "clearPct": 2.62,
+            "strongPct": 0.93,
+            "p99": 11,
+            "activeFrames": 18
+          },
+          "face": {
+            "clearPct": 0,
+            "strongPct": 0,
+            "p99": 0,
+            "activeFrames": 0
+          }
+        },
+        "wetBinsOf16": 15.69,
+        "sampledArcToSleeve": 188
+      },
+      {
+        "scene": "gray",
+        "measuredLight": [
+          0.69,
+          0.69,
+          0.69
+        ],
+        "localExposure": true,
+        "frames": 24,
+        "areas": {
+          "rain": {
+            "clearPct": 4.32,
+            "strongPct": 1.16,
+            "p99": 12,
+            "activeFrames": 24
+          },
+          "crown": {
+            "clearPct": 6.75,
+            "strongPct": 2.63,
+            "p99": 19,
+            "activeFrames": 24
+          },
+          "sides": {
+            "clearPct": 3.53,
+            "strongPct": 1.65,
+            "p99": 16,
+            "activeFrames": 20
+          },
+          "shoulders": {
+            "clearPct": 2.14,
+            "strongPct": 0.66,
+            "p99": 9,
+            "activeFrames": 18
+          },
+          "face": {
+            "clearPct": 0,
+            "strongPct": 0,
+            "p99": 0,
+            "activeFrames": 0
+          }
+        },
+        "wetBinsOf16": 15.62,
+        "sampledArcToSleeve": 188
+      },
+      {
+        "scene": "dark",
+        "measuredLight": [
+          0,
+          0,
+          0
+        ],
+        "localExposure": true,
+        "frames": 24,
+        "areas": {
+          "rain": {
+            "clearPct": 10.2,
+            "strongPct": 5.15,
+            "p99": 28,
+            "activeFrames": 24
+          },
+          "crown": {
+            "clearPct": 12.82,
+            "strongPct": 8.01,
+            "p99": 37,
+            "activeFrames": 24
+          },
+          "sides": {
+            "clearPct": 5.88,
+            "strongPct": 3.94,
+            "p99": 30,
+            "activeFrames": 20
+          },
+          "shoulders": {
+            "clearPct": 4.3,
+            "strongPct": 2.46,
+            "p99": 22,
+            "activeFrames": 18
+          },
+          "face": {
+            "clearPct": 0,
+            "strongPct": 0,
+            "p99": 0,
+            "activeFrames": 0
+          }
+        },
+        "wetBinsOf16": 15.69,
+        "sampledArcToSleeve": 188
+      },
+      {
+        "scene": "split",
+        "measuredLight": [
+          1,
+          1,
+          0
+        ],
+        "localExposure": true,
+        "frames": 24,
+        "areas": {
+          "rain": {
+            "clearPct": 7.84,
+            "strongPct": 3.59,
+            "p99": 22,
+            "activeFrames": 24
+          },
+          "crown": {
+            "clearPct": 11.17,
+            "strongPct": 6.4,
+            "p99": 31,
+            "activeFrames": 24
+          },
+          "sides": {
+            "clearPct": 5.51,
+            "strongPct": 3.43,
+            "p99": 26,
+            "activeFrames": 20
+          },
+          "shoulders": {
+            "clearPct": 3.9,
+            "strongPct": 2.07,
+            "p99": 19,
+            "activeFrames": 18
+          },
+          "face": {
+            "clearPct": 0,
+            "strongPct": 0,
+            "p99": 0,
+            "activeFrames": 0
+          },
+          "left": {
+            "clearPct": 4.94,
+            "strongPct": 1.9,
+            "p99": 15,
+            "activeFrames": 24
+          },
+          "right": {
+            "clearPct": 10.69,
+            "strongPct": 5.29,
+            "p99": 28,
+            "activeFrames": 24
+          }
+        },
+        "wetBinsOf16": 15.69,
+        "sampledArcToSleeve": 188
+      }
+    ],
+    "hardware": 0
+  }
+]
