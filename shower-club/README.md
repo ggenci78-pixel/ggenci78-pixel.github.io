@@ -6,9 +6,21 @@
 
 ![主播、送礼人、普通观众共用同一面雾镜](qa/mist44.jpg)
 
+## V48 · 唱起和收声
+
+[白墙近景试唱](https://ggenci78-pixel.github.io/shower-club/?glow=1&auto=1&practice=1&show=voice&light=day&close=1&tier=5&v=48) · [暖色歌房试唱](https://ggenci78-pixel.github.io/shower-club/?glow=1&auto=1&practice=1&show=voice&tier=5&v=48)
+
+两个入口使用同一条模拟音量曲线，不播放音频。×5 循环包含轻声、重音和停顿。水花落肩后从两侧散开，音量变化带动局部水珠伸长，波峰传向头顶。停声后亮点逐渐分离、下落。静音也会有一次较轻的回声。×10 会在起雾前收起所有声纹。
+
+**自己试唱**　先开摄像头，再点「开麦试唱」。换到摄像头后，样片的模拟输入停止，之前的麦克风会话也会关闭。镜头上方显示「已开麦」且音量条跳动时，试着轻唱、加重、停顿。想单独测试声音，可以直接在样片上开麦。
+
+**可选录制**　点画面下方的红点，再点一次结束，然后点「保存视频」。默认只录舞台画面和特效。要同时录自己的声音，在开始录制前先开麦，并在「设置与测试」中勾选「录制时保留麦克风声音」。文件只保存在本机，编码格式取决于浏览器。
+
+**测试范围**　[白墙近景](qa/bright48.json)和[歌房](qa/ripple48.json)使用同一组测试信号，隔离实际 Canvas 渲染的水波层。两者都在落肩前保持为空，声波在两侧分段推进，收声后衰减，单人和多人起雾期间无声纹残留。麦克风输入以合成频谱和浏览器测试音量验证，未用真人演唱做校准。亮墙、深色背景和特写下的视觉反差有差异。音量检测不能分辨伴奏和人声。
+
 ## V47 · 水花散成声纹
 
-[白墙近景试唱](https://ggenci78-pixel.github.io/shower-club/?glow=1&auto=1&practice=1&show=voice&light=day&close=1&tier=5&v=47) · [同一画面静音试放](https://ggenci78-pixel.github.io/shower-club/?glow=1&auto=1&practice=1&show=still&light=day&close=1&tier=5&v=47) · [暖色歌房与雾镜](https://ggenci78-pixel.github.io/shower-club/?glow=1&auto=1&practice=1&show=voice&v=47)
+[白墙近景试唱](https://ggenci78-pixel.github.io/shower-club/?glow=1&auto=1&practice=1&show=voice&light=day&close=1&tier=5&v=48) · [同一画面静音试放](https://ggenci78-pixel.github.io/shower-club/?glow=1&auto=1&practice=1&show=still&light=day&close=1&tier=5&v=48) · [暖色歌房与雾镜](https://ggenci78-pixel.github.io/shower-club/?glow=1&auto=1&practice=1&show=voice&v=48)
 
 白墙近景默认循环 ×5。样片模拟音量变化，点「开摄像头」后按自己的取景跟随，点「开麦试唱」后使用麦克风输入。先静止一轮，然后在泡泡落肩时唱长音，中途停一下，再唱一个重音。没有麦克风也能看到落肩、溅水和轻微的回声。×10 起雾前，最后一圈水纹会完全退场。
 
@@ -18,7 +30,7 @@
 
 亮处用细蓝灰折光，深色头发上保留银白高光。近景只裁切白墙样片，摄像头保留原始取景。点赞按钮与个人留名卡分居两侧。
 
-[对照数据](qa/contrast46.json)来自五种合成背景，每种采 24 帧。以雨水绘制前后的局部和绝对色差均达到 6 为可辨阈值（OKLab 距离乘 100），纯白背景上方雨区的达标像素从 3.71% 升至 4.93%，暖白从 2.58% 升至 4.48%。这是渲染指标，真实体验仍受曝光和取景影响。可用 node qa/contrast46.cjs --ports=5207 测量当前版。历史对照需将 V45 和 V46 分别启动在 5205 和 5206 端口。
+[对照数据](qa/contrast46.json)来自五种合成背景，每种采 24 帧。以雨水绘制前后的局部和绝对色差均达到 6 为可辨阈值（OKLab 距离乘 100），纯白背景上方雨区的达标像素从 3.71% 升至 4.93%，暖白从 2.58% 升至 4.48%。这是渲染指标，真实体验仍受曝光和取景影响。可用 node qa/contrast46.cjs --ports=5208 测量当前版。历史对照需将 V45 和 V46 分别启动在 5205 和 5206 端口。
 
 ## V45 · 轻抬肩
 
@@ -49,20 +61,20 @@
 在本目录使用 Node.js 20 或更高版本。启动、构建与单元测试无需安装依赖。
 
 ```sh
-PORT=5207 node start.cjs
+PORT=5208 node start.cjs
 # 在另一个终端执行
 node --test
 node site.cjs
 node qa/package.cjs
 ```
 
-- [本机三屏](http://127.0.0.1:5207/?trio=1&chorus=1) · [本机试唱](http://127.0.0.1:5207/?glow=1&auto=1&practice=1&show=voice)
+- [本机三屏](http://127.0.0.1:5208/?trio=1&chorus=1) · [本机试唱](http://127.0.0.1:5208/?glow=1&auto=1&practice=1&show=voice)
 - 修改源文件后重启本机服务。build.cjs 合并脚本并生成 dist。site.cjs 输出可独立部署的 site 目录。qa/package.cjs 在上级目录输出单文件预览，包含推理模型。离线预览不含对照问卷，摄像头权限受浏览器限制。
-- 浏览器回归另需 npm install 与本机 Chrome。可用 CHROME_PATH 指定路径。启动服务后依次运行 node qa/claim44.cjs、node qa/study44.cjs、node qa/ripple47.cjs 和 node qa/bench43.cjs。脚本编号沿用首次引入版本，测试对象为当前代码。
+- 浏览器回归另需 npm install 与本机 Chrome。可用 CHROME_PATH 指定路径。启动服务后依次运行 node qa/claim44.cjs、node qa/study44.cjs、node qa/ripple48.cjs 和 node qa/bench43.cjs。脚本编号沿用首次引入版本，测试对象为当前代码。
 
 ## 实测范围
 
-118 项自动化测试通过。浏览器回归覆盖送礼归属、切换账号、窄屏排版、下载卡片、公共雾镜同步和起雾后的水环退场。在本机将 Worker 请求延迟 16.5 秒后，模拟开摄像头至首轮预演启动约 0.75 秒，模型就绪后自动接管。该时间不含真人点击授权。下表为 V44 修订加载策略前已完成初始化的 Apple M5、macOS、Chrome 159 无头浏览器各 60 秒的两次记录。输入为 540 × 960 静态样片画布流（24 fps）及合成音量信号，运行真实 Pose Lite Worker，输出 720 × 1280。
+122 项自动化测试通过。浏览器回归覆盖送礼归属、切换账号、窄屏排版、下载卡片、公共雾镜同步和起雾后的水环退场。在本机将 Worker 请求延迟 16.5 秒后，模拟开摄像头至首轮预演启动约 0.75 秒，模型就绪后自动接管。该时间不含真人点击授权。下表为 V44 修订加载策略前已完成初始化的 Apple M5、macOS、Chrome 159 无头浏览器各 60 秒的两次记录。输入为 540 × 960 静态样片画布流（24 fps）及合成音量信号，运行真实 Pose Lite Worker，输出 720 × 1280。
 
 | 运行条件 | 平均帧率 | 帧间隔 P95 | 有效姿态采样到画布提交 P95 | 弱跟随占比 |
 | --- | ---: | ---: | ---: | ---: |

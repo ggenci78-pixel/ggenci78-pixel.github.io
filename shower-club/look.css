@@ -41,7 +41,9 @@
 #previewModes #media{display:flex;align-items:center;flex:none;gap:6px;width:max(100%,290px);max-width:410px}
 #previewModes:has(#media:not([hidden])) #sampleLight,.clean #previewModes{display:none}
 #previewModes #media .info{display:flex;flex-direction:column-reverse;text-align:center;flex:1;gap:4px;line-height:1.15;font-size:12px;margin:0}
-#previewModes #meter{display:none;width:70%;height:3px}
+#previewModes #meter{display:none;width:78%;height:4px}
+#voiceOnly[aria-pressed=true]{position:relative}
+#voiceOnly[aria-pressed=true]::after{content:"";position:absolute;bottom:3px;height:3px;width:67%;border-radius:5px;background:linear-gradient(90deg,#17334e var(--level,0%),#17334e28 var(--level,0%))}
 #microphone[aria-pressed=true]+.info #meter{display:block}
 #previewModes #media button,#previewModes #voiceOnly{height:34px;font-size:13px;gap:6px;color:var(--soft);background:var(--glass);padding:0 10px;border:1px solid var(--line);white-space:nowrap;flex:none;width:auto}
 #previewModes #media #quit,#previewModes #media #calibrate{width:34px;padding:0}

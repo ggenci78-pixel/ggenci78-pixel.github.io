@@ -1,0 +1,340 @@
+{
+  "fps": 30,
+  "canvas": [
+    405,
+    720
+  ],
+  "signal": {
+    "onset": 80,
+    "cut": 77,
+    "pulseFrames": 4
+  },
+  "samples": "[frame, sum(alpha²), active 10° sectors]",
+  "power": {
+    "steady": {
+      "crest": 2681.76,
+      "tail": 2466.58
+    },
+    "mute": {
+      "crest": 855.67,
+      "tail": 0
+    },
+    "stop": {
+      "crest": 2461.18,
+      "tail": 7.57
+    }
+  },
+  "peaks": {
+    "left": [
+      {
+        "angle": 45,
+        "peak": 646.17,
+        "peakMs": 200
+      },
+      {
+        "angle": 90,
+        "peak": 447.47,
+        "peakMs": 300
+      },
+      {
+        "angle": 135,
+        "peak": 508.02,
+        "peakMs": 433
+      }
+    ],
+    "right": [
+      {
+        "angle": 45,
+        "peak": 529.09,
+        "peakMs": 267
+      },
+      {
+        "angle": 90,
+        "peak": 376.15,
+        "peakMs": 433
+      },
+      {
+        "angle": 135,
+        "peak": 773.81,
+        "peakMs": 567
+      }
+    ]
+  },
+  "trials": {
+    "mute": {
+      "frames": 131,
+      "done": true,
+      "land": 46,
+      "firstMist": null,
+      "mistFrames": 0,
+      "loudMist": 0,
+      "maxMist": 0,
+      "preLandingPixels": 0,
+      "firstVisible": 52,
+      "delayMs": 200,
+      "samples": [
+        [
+          40,
+          0,
+          0
+        ],
+        [
+          48,
+          0,
+          0
+        ],
+        [
+          56,
+          359.74,
+          8
+        ],
+        [
+          64,
+          881.16,
+          24
+        ],
+        [
+          72,
+          820.14,
+          33
+        ],
+        [
+          80,
+          816.8,
+          34
+        ],
+        [
+          88,
+          1211.09,
+          34
+        ],
+        [
+          96,
+          646.51,
+          33
+        ],
+        [
+          104,
+          0,
+          0
+        ],
+        [
+          112,
+          0,
+          0
+        ],
+        [
+          120,
+          0,
+          0
+        ]
+      ]
+    },
+    "steady": {
+      "frames": 131,
+      "done": true,
+      "land": 46,
+      "firstMist": null,
+      "mistFrames": 0,
+      "loudMist": 0,
+      "maxMist": 0,
+      "preLandingPixels": 0,
+      "firstVisible": 52,
+      "delayMs": 200,
+      "samples": [
+        [
+          40,
+          0,
+          0
+        ],
+        [
+          48,
+          0,
+          0
+        ],
+        [
+          56,
+          519.87,
+          8
+        ],
+        [
+          64,
+          1576.63,
+          25
+        ],
+        [
+          72,
+          2594.61,
+          34
+        ],
+        [
+          80,
+          2659.89,
+          34
+        ],
+        [
+          88,
+          2622.91,
+          34
+        ],
+        [
+          96,
+          2649.12,
+          35
+        ],
+        [
+          104,
+          2939.72,
+          36
+        ],
+        [
+          112,
+          2483.85,
+          36
+        ],
+        [
+          120,
+          2547.86,
+          36
+        ]
+      ]
+    },
+    "stop": {
+      "frames": 131,
+      "done": true,
+      "land": 46,
+      "firstMist": null,
+      "mistFrames": 0,
+      "loudMist": 0,
+      "maxMist": 0,
+      "samples": [
+        [
+          80,
+          2446.92,
+          34
+        ],
+        [
+          88,
+          1882.62,
+          34
+        ],
+        [
+          96,
+          1449.55,
+          34
+        ],
+        [
+          104,
+          748.27,
+          32
+        ],
+        [
+          112,
+          62.8,
+          11
+        ],
+        [
+          120,
+          0,
+          0
+        ]
+      ]
+    },
+    "soft": {
+      "frames": 131,
+      "done": true,
+      "land": 46,
+      "firstMist": null,
+      "mistFrames": 0,
+      "loudMist": 0,
+      "maxMist": 0,
+      "samples": [
+        [
+          80,
+          1639.79,
+          34
+        ],
+        [
+          88,
+          1648.93,
+          34
+        ],
+        [
+          96,
+          1650.11,
+          34
+        ],
+        [
+          104,
+          1777.42,
+          36
+        ]
+      ]
+    },
+    "pulse": {
+      "frames": 131,
+      "done": true,
+      "land": 46,
+      "firstMist": null,
+      "mistFrames": 0,
+      "loudMist": 0,
+      "maxMist": 0,
+      "samples": [
+        [
+          80,
+          1639.79,
+          34
+        ],
+        [
+          88,
+          2975.2,
+          35
+        ],
+        [
+          96,
+          2978.25,
+          34
+        ],
+        [
+          104,
+          1809.41,
+          36
+        ]
+      ]
+    },
+    "mirror": {
+      "frames": 163,
+      "done": true,
+      "land": 46,
+      "firstMist": 92,
+      "mistFrames": 71,
+      "loudMist": 71,
+      "maxMist": 0,
+      "samples": [
+        [
+          80,
+          2659.89,
+          34
+        ]
+      ]
+    },
+    "shared": {
+      "frames": 200,
+      "done": true,
+      "land": 46,
+      "firstMist": 130,
+      "mistFrames": 70,
+      "loudMist": 70,
+      "maxMist": 0,
+      "samples": [
+        [
+          80,
+          2466.45,
+          32
+        ]
+      ]
+    }
+  },
+  "hardwareRequests": 0,
+  "errors": []
+}

@@ -235,7 +235,10 @@ function sync(){
  title('microphone',media.mic?'关闭麦克风':'开麦试唱');title('calibrate',setting?'取消校准':'点脸校准');
  $('calibrate').disabled=loading()||working();set('track',media.status);writeText($('microphone').querySelector('span'),media.mic?'关麦':'开麦');
  $('meter').style.setProperty('--level',Math.round(100*media.level)+'%');
- set('source',working()?'准备中':film?(media.mode==='camera'?'摄像头':'本地视频')+(media.mic?' · 开麦':''):preview||game.demo&&!poster&&game.active?'自动演示':media.mic?'样片 · 开麦':'样片互动');
+ const soundSource=media.voice.state==='requesting'?'等待授权':media.mic?'已开麦':media.hasAudio?'视频原声':'未开麦';
+ const liveSource=(media.mode==='camera'?'镜头':'视频')+' · '+soundSource;
+ set('source',working()?'准备中':film?liveSource:preview||game.demo&&!poster&&game.active?'自动演示':media.mic?'样片 · 已开麦':entry==='playing'&&game.rehearsal==='voice'?'样片 · 模拟音量':'样片互动');
+ if(media.mic)$('voiceOnly').style.setProperty('--level',Math.round(100*level)+'%');
  set('hostName',film?'我':'Mia');document.body.classList.toggle('film',film);
  $('play').classList.toggle('playing',!!playing);
  title('play',glow?(glowPaused?'继续水光预览':'暂停水光预览'):playing?'暂停':!poster&&(running||pending||film||manual)?'继续':'播放完整演示');
@@ -275,7 +278,7 @@ function sync(){
  if(!paused&&!manual&&!isRelay()&&!poster&&game.active){
    if(game.lockedGlass)tip=game.q.signers.length+' 人共同留名';
    else if(entry==='playing'&&!film&&!media.mic&&game.rehearsal){
-     tip=game.rehearsal==='still'?'静音样片':game.rehearsal==='voice'?'样片 · 模拟音量':'样片 · 模拟互动'
+     tip=game.rehearsal==='still'?'静音样片':game.rehearsal==='voice'?game.name+' · '+tags[game.tier]+' ×'+game.count:'样片 · 模拟互动'
    }else if(film&&game.direct)tip=game.name+' · '+tags[game.tier]+' ×'+game.count;
  }
  if(canPreview()&&!paused&&dropPreview)tip='水光预览';
@@ -362,7 +365,12 @@ function stepRoom(dt){
  const audio=['voice','duet','turn','shoulder'].includes(mode);
  // A quiet onset, a sustained rise and shorter phrases for the voice-only
  // still preview. Camera, file and microphone signals returned above.
- const level=mode==='voice'?(
+ // The five-gift audition leaves the final beat silent so the release
+ // can be inspected on either background before starting another gift.
+ const level=mode==='voice'&&game.tier===5?(
+   .31*env(t-.43,.12,.42,.62)+.43*env(t-1.17,.21,.69,1.05)
+   +.44*env(t-1.72,.12,.21,.38)+.93*env(t-2.19,.08,.27,.52)
+ ):mode==='voice'?(
    .34*env(t-.27,.13,.42,.63)
    +(.35+.49*env(t-1.11,.65,.91,1.24)+.08*sin(t*14))*env(t-.93,.10,1.32,1.61)
    +.77*env(t-2.62,.06,.20,.38)+.91*env(t-3.08,.06,.15,.35)
@@ -658,7 +666,7 @@ function stats(){return {s:0,ms:[],weak:0,tracked:0,events:{},inference:[],paint
 let windowStats=stats(),low=0,lastSample=-1;
 function finishSample(){
  if(!sample)return;
- reading={...summary(sample),mode:sample.mode,tracker:media.trackerMode,format:'v47',renderSize:[screen.width,screen.height],adaptive:game.lean};
+ reading={...summary(sample),mode:sample.mode,tracker:media.trackerMode,format:'v48',renderSize:[screen.width,screen.height],adaptive:game.lean};
  sample=null;$('report').disabled=false;
  set('testNote',reading.seconds+' 秒 · '+reading.fps+' fps · P95 '+reading.p95+' ms'+(reading.weakRatio==null?' · 静态样片':' · 弱跟随 '+Math.round(reading.weakRatio*100)+'%'));
  blink('测试完成，可在设置里保存数据')

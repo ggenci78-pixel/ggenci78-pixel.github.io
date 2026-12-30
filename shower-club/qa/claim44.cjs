@@ -6,7 +6,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  p.setDefaultTimeout(14500);
  p.on('pageerror',e=>{console.log(e.message); errors.push(e.message)});
  await p.addInitScript(()=>{Object.defineProperty(navigator,'mediaDevices',{value:{getUserMedia(){throw Error('hardware disabled')}}})});
- const base=process.env.URL||'http://127.0.0.1:5207/';
+ const base=process.env.URL||'http://127.0.0.1:5208/';
  const click=id=>p.locator('#'+id).click(),txt=id=>p.locator('#'+id).textContent();
  const checkCard=async(group=false)=>{
    const heart=await p.locator('#heart').boundingBox(),badge=await p.locator('#ownCard').boundingBox();

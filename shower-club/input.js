@@ -306,6 +306,40 @@ class LocalTracker {
   }
 }
 
+function vocalLevel(db,gate,ceiling){
+  const x=limit((db-gate)/(ceiling-gate),0,1)**.82;
+  const high=limit((db+30)/24,0,1);
+  return x*x*(3-2*x)*(.80+.20*high*high*(3-2*high))
+}
+// A close vowel holds a few dominant frequencies. A quiet room can have
+// comparable total energy spread over many bins. Only use that difference
+// to protect measured peaks and extend the soft end of the meter.
+function micLevel(s,db,dominance,dt){
+  const m=s.micRange,ambient=limit(db,-70,-48);
+  if(!m.started){
+    m.started=true;
+    if(db< -49||dominance<.055)s.floor=ambient
+  }
+  const margin=db-Math.max(-56,s.floor+8);
+  const focused=limit((dominance-.05)/.10,0,1);
+  if(focused>.12&&margin>3.5)m.hold=.19;
+  else m.hold=Math.max(0,m.hold-dt);
+  // A sustained note must not raise its own noise gate. In a pause,
+  // immediately resume tracking quieter room levels.
+  if(ambient<s.floor||!m.hold){
+    const tau=ambient<s.floor?.65:db<s.floor+17?.75:9;
+    s.floor+=(ambient-s.floor)*(1-Math.exp(-dt/tau))
+  }
+  const gate=Math.max(-56,s.floor+8);
+  // Fast attack and gradual recovery retain contrast between syllables.
+  // Never move the gate or the absolute ceiling to make a sound appear.
+  m.peak=Math.max(db,m.peak-8*dt);
+  const ceiling=Math.min(-19,Math.max(gate+16,m.peak+6));
+  const assist=focused*limit((db-gate-3.5)/3,0,1);
+  m.mix+=(assist-m.mix)*(1-Math.exp(-dt/(assist>m.mix?.095:.20)));
+  const natural=vocalLevel(db,gate,-19);
+  return natural+.80*m.mix*(vocalLevel(db,gate,ceiling)-natural)
+}
 // Opt-in input only. The graph ends at the analyser, never a speaker or recorder.
 class VoiceInput {
   constructor(onChange=()=>{}){
@@ -335,7 +369,7 @@ class VoiceInput {
   }
   async start(){
     if(this.session)return this.state==='on';
-    const s=this.session={floor:-66};
+    const s=this.session={floor:-66,micRange:{started:false,peak:-70,hold:0,mix:0}};
     const Context=window.AudioContext||window.webkitAudioContext;
     if(!Context||!navigator.mediaDevices?.getUserMedia){
       this.stop('当前浏览器无法使用麦克风。');return false
@@ -389,22 +423,23 @@ class VoiceInput {
       try{s.analyser.getFloatFrequencyData(s.bins)}
       catch{this.stop('麦克风已断开，可以重新开启。');return 0}
       // Integrate spectral power in the vocal range, rejecting very low rumble.
-      let energy=0;
+      let energy=0,strongest=0;
       for(let i=s.low;i<s.high;i++){
         const v=s.bins[i];
-        if(Number.isFinite(v)&&v>-95)energy+=10**(v*.1)
+        if(Number.isFinite(v)&&v>-95){
+          const power=10**(v*.1);
+          energy+=power;strongest=Math.max(strongest,power)
+        }
       }
       const db=10*Math.log10(energy+1e-10);
-      // Learn quiet ambient noise, but do not absorb a sustained loud vowel.
-      const ambient=Math.min(-48,Math.max(-70,db));
-      const tau=ambient<s.floor?.65:db<s.floor+17?.75:9;
-      s.floor+=(ambient-s.floor)*(1-Math.exp(-delta/tau));
-      const gate=Math.max(-56,s.floor+8);
-      // Preserve the hard noise gate, gently lift soft syllables above it.
-      const x=Math.min(1,Math.max(0,(db-gate)/(-19-gate)))**.82;
-      // Keep headroom for loud vowels and syllables close to the mic.
-      const high=Math.min(1,Math.max(0,(db+30)/24));
-      target=x*x*(3-2*x)*(.80+.20*high*high*(3-2*high))
+      if(s.micRange)target=micLevel(s,db,strongest/(energy+1e-10),delta);
+      else{
+        // Recorded files keep their original calibrated response.
+        const ambient=limit(db,-70,-48);
+        const tau=ambient<s.floor?.65:db<s.floor+17?.75:9;
+        s.floor+=(ambient-s.floor)*(1-Math.exp(-delta/tau));
+        target=vocalLevel(db,Math.max(-56,s.floor+8),-19)
+      }
     }
     // A long meter decay erases gaps between syllables in the signature.
     const tau=live?(target>this.level?.046:.078):.32;
